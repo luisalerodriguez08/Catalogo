@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Catálogo Digital Oficial | Fibex Telecom</title>
+    <meta name="theme-color" content="#02081A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta id="apple-app-title" name="apple-mobile-web-app-title" content="Fibex Catálogo">
+    <link rel="icon" type="image/png" href="./assets/fibex-app-icon.png">
+    <link rel="apple-touch-icon" href="./assets/fibex-app-icon.png">
+    <link id="app-manifest-link" rel="manifest" href="./manifest.webmanifest">
+    <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        fibex: {
+                            navy: '#02081A',
+                            brand: '#000C56',
+                            deep: '#071436',
+                            blue: '#0052CC',
+                            electric: '#007BFF',
+                            cyan: '#00D4FF',
+                            mint: '#26FEBF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- QRCode.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --fibex-mint: #26FEBF;
+            --fibex-cyan: #00D4FF;
+            --fibex-navy: #000C56;
+            --mouse-x: 50%;
+            --mouse-y: 20%;
+        }
+
+        body {
+            background-color: #020616;
+            background-image:
+                radial-gradient(900px circle at var(--mouse-x) var(--mouse-y), rgba(38, 254, 191, 0.08), transparent 60%),
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 123, 255, 0.28), transparent 70%),
+                radial-gradient(circle at 85% 80%, rgba(0, 12, 86, 0.85), #020616 70%);
+            background-attachment: fixed;
+            color: #F8FAFC;
+            overflow-x: hidden;
+        }
+
+        /* Fondo Futurista Multicapa: Textura Oficial Fibex + Cyber Grid + Flujo de Fibra */
+        .futuristic-bg-photo {
+            background-image: url('https://fibextelecom.com/wp-content/uploads/2023/11/hero-background-01.jpg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.16;
+            filter: saturate(1.35) contrast(1.15) hue-rotate(-5deg);
+            mix-blend-mode: screen;
+        }
+
+        .futuristic-pattern-overlay {
+            background-image: url('https://fibextelecom.com/wp-content/uploads/2023/11/fondo-home-cuadrados.png');
+            background-size: 520px auto;
+            background-repeat: repeat;
+            opacity: 0.09;
+            mix-blend-mode: lighten;
+        }
+
+        .cyber-grid {
+            background-image:
+                linear-gradient(to right, rgba(0, 212, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(38, 254, 191, 0.06) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(ellipse 90% 75% at 50% 20%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 20%, #000 35%, transparent 100%);
+        }
+
+        .perspective-floor {
+            background-image:
+                linear-gradient(to right, rgba(38, 254, 191, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 212, 255, 0.14) 1px, transparent 1px);
+            background-size: 64px 64px;
+            transform: perspective(650px) rotateX(68deg) scale(1.8);
+            transform-origin: center bottom;
+            opacity: 0.25;
+            mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.9), transparent 85%);
+        }
+
+        @keyframes fiberFlow {
+            0% { stroke-dashoffset: 1000; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .fiber-line-anim {
+            stroke-dasharray: 180 820;
+            animation: fiberFlow 9s linear infinite;
+        }
+        .fiber-line-anim-slow {
+            stroke-dasharray: 120 880;
+            animation: fiberFlow 14s linear infinite reverse;
+        }
+
+        @keyframes scanBeam {
+            0% { transform: translateY(-100%); opacity: 0; }
+            20% { opacity: 0.35; }
+            80% { opacity: 0.35; }
+            100% { transform: translateY(100vh); opacity: 0; }
+        }
+        .hud-scanline {
+            animation: scanBeam 12s linear infinite;
+        }
+
+        /* Tarjetas Futuristas Glassmorphism + Borde Holográfico */
+        .glass-card {
+            position: relative;
+            background: linear-gradient(145deg, rgba(7, 20, 54, 0.72) 0%, rgba(2, 8, 26, 0.86) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            box-shadow:
+                0 20px 45px -18px rgba(0, 0, 0, 0.85),
+                inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .glass-card:hover {
+            border-color: rgba(38, 254, 191, 0.5);
+            box-shadow:
+                0 24px 55px -16px rgba(0, 212, 255, 0.24),
+                0 0 28px -8px rgba(38, 254, 191, 0.22),
+                inset 0 1px 0 rgba(38, 254, 191, 0.22);
+        }
+
+        .hud-frame::before,
+        .hud-frame::after {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            pointer-events: none;
+            z-index: 25;
+            transition: all 0.3s ease;
+        }
+        .hud-frame::before {
+            top: 10px;
+            left: 10px;
+            border-top: 2px solid rgba(38, 254, 191, 0.55);
+            border-left: 2px solid rgba(38, 254, 191, 0.55);
+            border-top-left-radius: 6px;
+        }
+        .hud-frame::after {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 2px solid rgba(0, 212, 255, 0.55);
+            border-right: 2px solid rgba(0, 212, 255, 0.55);
+            border-bottom-right-radius: 6px;
+        }
+        .hud-frame:hover::before,
+        .hud-frame:hover::after {
+            width: 20px;
+            height: 20px;
+            border-color: rgba(38, 254, 191, 0.95);
+        }
+
+        .glass-header {
+            background: rgba(2, 8, 26, 0.78);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border-bottom: 1px solid rgba(38, 254, 191, 0.18);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .neon-text-mint {
+            background: linear-gradient(90deg, #FFFFFF 0%, #00D4FF 55%, #26FEBF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stage-grid-bg {
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.22), transparent 65%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 24px 24px, 24px 24px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 1; box-shadow: 0 0 12px rgba(38, 254, 191, 0.85); }
+            50% { opacity: 0.45; box-shadow: 0 0 4px rgba(0, 212, 255, 0.35); }
+        }
+        .pulse-cyan { animation: pulseGlow 2s infinite; }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-holo { animation: floatSlow 5.5s ease-in-out infinite; }
+
+        /* Sistema de Libro Digital 3D */
+        .book-stage {
+            perspective: 1800px;
+        }
+        @keyframes bookFlipNext {
+            0% { opacity: 0; transform: rotateY(-8deg) translateX(28px) scale(0.985); }
+            100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+        }
+        @keyframes bookFlipPrev {
+            0% { opacity: 0; transform: rotateY(8deg) translateX(-28px) scale(0.985); }
+            100% { opacity: 1; transform: rotateY(0deg) translateX(0) scale(1); }
+        }
+        .book-page-next {
+            transform-origin: left center;
+            animation: bookFlipNext 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .book-page-prev {
+            transform-origin: right center;
+            animation: bookFlipPrev 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .book-shell {
+            box-shadow:
+                -10px 0 30px -15px rgba(0, 212, 255, 0.25),
+                0 28px 65px -20px rgba(0, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-fibex-mint selection:text-fibex-navy">
+
+    <!-- ================= FONDO FUTURISTA MULTICAPA FIBEX TELECOM ================= -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <!-- Capa 1: Fotografía Oficial Hero Fibex Telecom -->
+        <div class="absolute inset-0 futuristic-bg-photo"></div>
+        <!-- Capa 2: Patrón Geométrico Oficial Fibex -->
+        <div class="absolute inset-0 futuristic-pattern-overlay"></div>
+        <!-- Capa 3: Cyber Grid Superior -->
+        <div class="absolute inset-0 cyber-grid"></div>
+        <!-- Capa 4: Piso en Perspectiva Tron/Fibra -->
+        <div class="absolute inset-x-0 bottom-0 h-[42vh] perspective-floor"></div>
+
+        <!-- Capa 5: Orbes Neón Ambientales (Fibex Brand Colors: #000C56, #00D4FF, #26FEBF) -->
+        <div class="absolute -top-44 -left-36 w-[500px] h-[500px] rounded-full bg-fibex-electric/20 blur-[140px]"></div>
+        <div class="absolute top-1/4 -right-44 w-[520px] h-[520px] rounded-full bg-fibex-mint/12 blur-[150px]"></div>
+        <div class="absolute -bottom-48 left-1/3 w-[560px] h-[560px] rounded-full bg-fibex-brand/70 blur-[150px]"></div>
+
+        <!-- Capa 6: Haces de Fibra Óptica Animados (SVG) -->
+        <svg class="absolute inset-0 w-full h-full opacity-45" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
+            <defs>
+                <linearGradient id="fiberGrad1" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0052CC" stop-opacity="0"/>
+                    <stop offset="50%" stop-color="#00D4FF" stop-opacity="1"/>
+                    <stop offset="100%" stop-color="#26FEBF" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="fiberGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#26FEBF" stop-opacity="0"/>
+                    <stop offset="50%" stop-color="#26FEBF" stop-opacity="0.9"/>
+                    <stop offset="100%" stop-color="#007BFF" stop-opacity="0"/>
+                </linearGradient>
+            </defs>
+            <path d="M-100 180 C 320 60, 680 340, 1540 140" stroke="rgba(0,212,255,0.08)" stroke-width="1.5"/>
+            <path d="M-100 180 C 320 60, 680 340, 1540 140" stroke="url(#fiberGrad1)" stroke-width="2.5" class="fiber-line-anim"/>
+
+            <path d="M-100 540 C 420 680, 960 360, 1540 620" stroke="rgba(38,254,191,0.07)" stroke-width="1.5"/>
+            <path d="M-100 540 C 420 680, 960 360, 1540 620" stroke="url(#fiberGrad2)" stroke-width="2" class="fiber-line-anim-slow"/>
+
+            <path d="M220 -50 C 420 300, 980 580, 1280 960" stroke="rgba(0,212,255,0.05)" stroke-width="1"/>
+            <path d="M220 -50 C 420 300, 980 580, 1280 960" stroke="url(#fiberGrad1)" stroke-width="1.8" class="fiber-line-anim"/>
+        </svg>
+
+        <!-- Capa 7: Línea de Escaneo Holográfica Sutil -->
+        <div class="absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-fibex-mint/40 to-transparent hud-scanline"></div>
+    </div>
+
+    <!-- Barra Superior de Copia de Asesor (Solo visible en Modo Copia / Simulación) -->
+    <div id="advisor-copy-bar" class="hidden bg-gradient-to-r from-fibex-brand via-fibex-blue to-fibex-cyan/90 text-white border-b border-fibex-mint/40 shadow-lg shadow-fibex-cyan/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-fibex-mint/20 border border-fibex-mint/50">
+                    <svg class="w-3.5 h-3.5 text-fibex-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </span>
+                <span class="font-bold tracking-tight" id="advisor-bar-name">Asesor Autorizado</span>
+                <span class="hidden sm:inline text-white/60">•</span>
+                <span class="text-fibex-mint font-mono text-xs sm:text-sm font-medium" id="advisor-bar-zone">Zona</span>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-fibex-navy/70 border border-fibex-mint/40 text-[11px] font-bold uppercase tracking-wider text-fibex-mint">
+                <span class="w-1.5 h-1.5 rounded-full bg-fibex-mint animate-pulse"></span>
+                Asesor Autorizado Fibex Telecom
+            </span>
+        </div>
+    </div>
+
+    <!-- Header Ejecutivo Sticky (Plantilla Navegación + Estética Futurista Fibex) -->
+    <header class="glass-header sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <!-- Izquierda: Marca Oficial Fibex Telecom -->
+            <button type="button" onclick="goToBookPage(0)" class="flex items-center gap-3 min-w-0 text-left group">
+                <div class="relative px-3 py-1.5 rounded-2xl bg-gradient-to-br from-fibex-brand/90 via-fibex-deep to-fibex-navy border border-fibex-mint/35 shadow-[0_0_24px_rgba(0,212,255,0.22)] flex items-center justify-center shrink-0 group-hover:border-fibex-mint/70 transition">
+                    <img src="https://fibextelecom.com/wp-content/uploads/2023/09/Fibex-logo-white.png" alt="Fibex Telecom"
+                        class="h-6 sm:h-7 w-auto object-contain"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                    <svg class="hidden w-6 h-6 text-fibex-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                    <span class="absolute -bottom-1 -right-1 w-2.5 h-2.5 rounded-full bg-fibex-mint border-2 border-fibex-navy shadow-[0_0_10px_#26FEBF]"></span>
+                </div>
+                <div class="min-w-0 hidden sm:block">
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-bold text-sm lg:text-base tracking-tight text-white">
+                            FIBEX <span class="neon-text-mint">CATALOG</span>
+                        </span>
+                        <span class="hidden xl:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-fibex-mint/10 border border-fibex-mint/35 text-[9px] font-mono font-bold text-fibex-mint uppercase tracking-wider">
+                            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-fibex-mint animate-pulse"></span>
+                            <span id="sync-label">Sincronizado</span>
+                        </span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] text-slate-300/85 truncate max-w-[210px]">Catálogo Digital Oficial • FTTH</p>
+                </div>
+            </button>
+
+            <!-- Centro: Menú Horizontal Estilo Plantilla -->
+            <nav id="desktop-center-nav" aria-label="Navegación principal" class="hidden lg:flex items-center gap-6 text-xs font-bold tracking-wider uppercase">
+                <button type="button" data-nav-page="0" onclick="goToBookPage(0)" class="nav-tpl-link text-fibex-mint border-b-2 border-fibex-mint pb-1 transition">Inicio</button>
+                <button type="button" data-nav-page="9" onclick="goToBookPage(9)" class="nav-tpl-link text-slate-300 hover:text-white border-b-2 border-transparent pb-1 transition">Catálogo</button>
+
+                <!-- Dropdown Categorías -->
+                <div class="relative group">
+                    <button type="button" onclick="toggleNavDropdown()" class="inline-flex items-center gap-1 text-slate-300 hover:text-white border-b-2 border-transparent pb-1 transition uppercase">
+                        <span>Categorías</span>
+                        <svg class="w-3.5 h-3.5 text-fibex-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="nav-cat-dropdown" class="hidden group-hover:block absolute left-0 top-full pt-2 w-60 z-50">
+                        <div class="glass-card rounded-2xl p-2 border border-fibex-cyan/35 shadow-2xl space-y-1 normal-case tracking-normal">
+                            <button type="button" onclick="openCategoryInBook('Conectados')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Conectados</span><span class="text-[10px] text-fibex-cyan font-mono">Pág. 3</span></button>
+                            <button type="button" onclick="openCategoryInBook('Cinéfilos')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Cinéfilos + Play</span><span class="text-[10px] text-pink-400 font-mono">Pág. 4</span></button>
+                            <button type="button" onclick="openCategoryInBook('Familiar')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Familiar Wi-Fi 6</span><span class="text-[10px] text-fibex-mint font-mono">Pág. 5</span></button>
+                            <button type="button" onclick="openCategoryInBook('Gamer')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Gamer Pro</span><span class="text-[10px] text-rose-400 font-mono">Pág. 6</span></button>
+                            <button type="button" onclick="openCategoryInBook('Empresas / PyMEs')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Empresas / PyMEs</span><span class="text-[10px] text-blue-400 font-mono">Pág. 7</span></button>
+                            <button type="button" onclick="openCategoryInBook('Equipos & Hardware')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Equipos & Hardware</span><span class="text-[10px] text-amber-400 font-mono">Pág. 8</span></button>
+                            <button type="button" onclick="openCategoryInBook('Ecosistema & Alianzas')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-fibex-cyan/15 text-xs font-semibold text-slate-200 hover:text-white flex items-center justify-between transition"><span>Ecosistema & Alianzas</span><span class="text-[10px] text-indigo-400 font-mono">Pág. 9</span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" data-nav-page="1" onclick="goToBookPage(1)" class="nav-tpl-link text-slate-300 hover:text-white border-b-2 border-transparent pb-1 transition">Ofertas</button>
+                <button type="button" data-nav-page="8" onclick="goToBookPage(8)" class="nav-tpl-link text-slate-300 hover:text-white border-b-2 border-transparent pb-1 transition">Alianzas</button>
+                <a id="nav-contact-link" href="#" target="_blank" rel="noopener noreferrer" class="text-slate-300 hover:text-fibex-mint border-b-2 border-transparent pb-1 transition">Contacto</a>
+            </nav>
+
+            <!-- Derecha: Iconos de Utilidad -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Botón Instalar App -->
+                <button type="button" id="install-app-btn" onclick="handleInstallAppClick()" title="Guardar e instalar en celular" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-fibex-mint/15 hover:bg-fibex-mint/25 border border-fibex-mint/45 text-fibex-mint text-xs font-extrabold transition">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    <span class="hidden xl:inline">Instalar App</span>
+                </button>
+
+                <!-- Icono Buscador -->
+                <button type="button" onclick="openQuickSearch()" title="Buscar en catálogo" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-fibex-cyan/15 border border-white/15 hover:border-fibex-cyan/45 text-slate-200 hover:text-fibex-cyan flex items-center justify-center transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+
+                <!-- Botón Compartir QR -->
+                <button type="button" onclick="openCurrentQRModal()" title="Compartir QR" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-fibex-mint/15 border border-white/15 hover:border-fibex-mint/50 text-slate-100 text-xs font-semibold transition">
+                    <svg class="w-4 h-4 text-fibex-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14h1v3h-1zM14 20h7v1h-7z"/></svg>
+                    <span class="hidden sm:inline">QR</span>
+                </button>
+
+                <!-- Botón Acceso Matriz (OCULTO en Copias de Asesor) -->
+                <button id="matrix-access-btn" onclick="handleMatrixAccessClick()" title="Acceso Matriz" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-fibex-brand/60 hover:bg-fibex-blue/60 border border-fibex-cyan/40 text-fibex-cyan text-xs font-bold transition shadow-[0_0_16px_rgba(0,212,255,0.18)]">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    <span id="matrix-btn-text" class="hidden md:inline">Matriz</span>
+                </button>
+
+                <!-- Menú Móvil -->
+                <button type="button" onclick="toggleMobileNav()" aria-label="Menú" class="lg:hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menú Desplegable Móvil -->
+        <div id="mobile-nav-panel" class="hidden lg:hidden border-t border-white/10 bg-fibex-navy/95 px-4 py-3 space-y-2 text-xs font-bold uppercase tracking-wider">
+            <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="goToBookPage(0); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-fibex-mint">Inicio</button>
+                <button type="button" onclick="goToBookPage(1); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-white">Ofertas</button>
+                <button type="button" onclick="goToBookPage(9); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-white">Catálogo</button>
+                <button type="button" onclick="openCategoryInBook('Conectados'); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-slate-300">Conectados</button>
+                <button type="button" onclick="openCategoryInBook('Gamer'); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-slate-300">Gamer</button>
+                <button type="button" onclick="goToBookPage(8); toggleMobileNav(false)" class="py-2 rounded-xl bg-white/5 text-indigo-300">Alianzas</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal: Sistema de Libro Digital Interactivo -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
+
+        <!-- BARRA SUPERIOR DEL SISTEMA DE LIBRO -->
+        <section id="book-top-bar" class="mb-5 glass-card rounded-2xl px-4 py-3 border-fibex-cyan/30 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fibex-mint/15 border border-fibex-mint/40 font-mono text-[11px] font-bold text-fibex-mint">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span id="book-page-counter">Pág. 1 / 10</span>
+                </span>
+                <span id="book-page-title" class="font-display font-bold text-sm text-white">Portada Oficial</span>
+            </div>
+
+            <!-- Selector rápido de páginas del libro -->
+            <div id="book-page-pills" class="hidden xl:flex items-center gap-1"></div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" id="book-prev-top" onclick="prevBookPage()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-fibex-cyan/20 border border-white/15 text-xs font-bold text-white disabled:opacity-35 disabled:pointer-events-none transition">
+                    <span>←</span>
+                    <span class="hidden sm:inline">Anterior</span>
+                </button>
+                <button type="button" id="book-next-top" onclick="nextBookPage()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-xs font-extrabold text-fibex-navy disabled:opacity-35 disabled:pointer-events-none transition">
+                    <span class="hidden sm:inline">Siguiente</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ESCENARIO DEL LIBRO -->
+        <div id="book-stage" class="book-stage">
+            <div id="book-sheet" class="space-y-8">
+
+                <!-- PÁGINA 1: PORTADA CORPORATIVA PROFESIONAL FIBEX TELECOM -->
+                <div id="book-sec-cover" class="space-y-6">
+                    <!-- PORTADA PRINCIPAL EJECUTIVA -->
+                    <section id="hero-welcome-cover" class="glass-card hud-frame book-shell rounded-3xl overflow-hidden border-fibex-cyan/40 relative">
+                        <div class="absolute inset-0 pointer-events-none opacity-20" style="background-image: url('https://fibextelecom.com/wp-content/uploads/2023/11/mapa-ciudades-1.png'); background-size: contain; background-repeat: no-repeat; background-position: right center;"></div>
+                        <div class="relative z-10 p-6 sm:p-8 lg:p-10">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                                <!-- Columna Izquierda: Presentación Corporativa y Propuesta de Valor -->
+                                <div class="lg:col-span-7 space-y-5">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fibex-mint/10 border border-fibex-mint/45 text-fibex-mint font-mono text-[11px] font-bold uppercase tracking-widest">
+                                            <span class="w-2 h-2 rounded-full bg-fibex-mint animate-pulse"></span>
+                                            Corporación Fibex Telecom, C.A. • FTTH Venezuela
+                                        </span>
+                                        <span id="cover-advisor-pill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fibex-cyan/15 border border-fibex-cyan/40 text-fibex-cyan font-mono text-[11px] font-bold"></span>
+                                    </div>
+
+                                    <h1 id="welcome-title" class="font-display text-2xl sm:text-4xl lg:text-[2.7rem] font-extrabold text-white leading-[1.12] tracking-tight">
+                                        Conectividad de Alta Velocidad con <span class="neon-text-mint">100% Fibra Óptica</span> en Venezuela
+                                    </h1>
+
+                                    <p id="welcome-subtitle" class="text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-2xl">
+                                        Con sede central en Valencia y despliegue masivo desde 2019–2020, <strong class="text-white">Fibex Telecom</strong> opera una extensa red propia de fibra directa al hogar (FTTH) y enlaces corporativos con velocidad simétrica, entretenimiento <strong class="text-white">Fibex Play</strong> y beneficios <strong class="text-white">Club Fibex</strong>.
+                                    </p>
+
+                                    <!-- Indicadores Institucionales Verificados -->
+                                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1">
+                                        <div class="rounded-2xl bg-fibex-navy/75 border border-fibex-cyan/25 px-3.5 py-3">
+                                            <p class="font-display font-extrabold text-base sm:text-lg text-fibex-mint">2019–2020</p>
+                                            <p class="text-[11px] text-slate-300 leading-tight mt-0.5">Expansión FTTH Nacional</p>
+                                        </div>
+                                        <div class="rounded-2xl bg-fibex-navy/75 border border-fibex-cyan/25 px-3.5 py-3">
+                                            <p class="font-display font-extrabold text-base sm:text-lg text-fibex-cyan">8+ Estados</p>
+                                            <p class="text-[11px] text-slate-300 leading-tight mt-0.5">Red Propia Multiregional</p>
+                                        </div>
+                                        <div class="rounded-2xl bg-fibex-navy/75 border border-fibex-cyan/25 px-3.5 py-3">
+                                            <p class="font-display font-extrabold text-base sm:text-lg text-white">FTTH 100%</p>
+                                            <p class="text-[11px] text-slate-300 leading-tight mt-0.5">Simétrica e Ilimitada</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-2.5 pt-1">
+                                        <button type="button" onclick="goToBookPage(1)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-xs sm:text-sm transition shadow-[0_8px_25px_rgba(38,254,191,0.28)]">
+                                            <span>Explorar Catálogo</span>
+                                            <span>→</span>
+                                        </button>
+                                        <button type="button" onclick="goToBookPage(9)" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-fibex-cyan/20 border border-fibex-cyan/30 text-white font-bold text-xs sm:text-sm transition">
+                                            <span>Ver Todos los Planes (21)</span>
+                                        </button>
+                                        <a id="cover-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/45 text-[#4ade80] font-bold text-xs sm:text-sm transition">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                            <span id="cover-wa-label">Contactar Asesor</span>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <!-- Columna Derecha: Ficha Institucional Corporativa -->
+                                <div class="lg:col-span-5 rounded-2xl bg-fibex-navy/92 backdrop-blur-xl border border-fibex-cyan/30 p-5 sm:p-6 space-y-4 shadow-2xl">
+                                    <div class="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
+                                        <img src="https://fibextelecom.com/wp-content/uploads/2023/09/Fibex-logo-white.png" alt="Fibex Telecom" class="h-7 w-auto object-contain" onerror="this.style.display='none'">
+                                        <span class="px-2.5 py-1 rounded-full bg-fibex-mint/15 border border-fibex-mint/35 text-fibex-mint font-mono text-[10px] font-bold uppercase">Ficha Corporativa</span>
+                                    </div>
+
+                                    <div class="space-y-3 text-xs">
+                                        <div>
+                                            <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-fibex-mint">Razón Social</span>
+                                            <span id="cover-company-name" class="text-slate-100 font-semibold">Corporación Fibex Telecom, C.A.</span>
+                                        </div>
+                                        <div>
+                                            <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-fibex-cyan">Sede Principal</span>
+                                            <span class="text-slate-300 leading-relaxed block">Torre Fibex, entre Av. 101 y 104, Av. Monseñor Adams, Urb. El Viñedo, Valencia, Edo. Carabobo.</span>
+                                        </div>
+                                        <div>
+                                            <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-sky-300">Atención & Canales</span>
+                                            <span id="cover-contact-info" class="text-slate-200 font-mono text-[11px] block">+58 (412) 020-2020 • Asistente Virtual Sofía</span>
+                                            <span class="text-slate-400 font-mono text-[11px] block mt-0.5">info@fibextelecom.net • hogar@fibextelecom.net</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2 pt-1">
+                                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                                <span class="block font-mono text-[9px] font-bold uppercase text-indigo-300">Horario Atención</span>
+                                                <span class="text-[11px] text-slate-200 font-medium">Lun–Sáb 8am–5pm</span>
+                                            </div>
+                                            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                                                <span class="block font-mono text-[9px] font-bold uppercase text-fibex-mint">Portales Oficiales</span>
+                                                <span class="text-[11px] text-slate-200 font-mono">fibextelecom.net</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                                        <span class="text-slate-400">Autogestión: <strong class="text-white">Oficina Móvil & Pagos</strong></span>
+                                        <button type="button" onclick="openCurrentQRModal()" class="text-fibex-mint font-bold hover:underline">Tarjeta QR →</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- LÍNEAS DE NEGOCIO Y ECOSISTEMA FIBEX -->
+                    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 border-fibex-mint/25 space-y-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-fibex-mint/15 border border-fibex-mint/40 flex items-center justify-center text-fibex-mint">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                            </div>
+                            <h3 class="font-display font-bold text-sm text-white">Fibex Hogar (FTTH)</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">Fibra óptica directa al hogar con planes ilimitados para teletrabajo, streaming 4K y gaming de baja latencia.</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 border-fibex-cyan/25 space-y-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-fibex-cyan/15 border border-fibex-cyan/40 flex items-center justify-center text-fibex-cyan">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="9" y1="6" x2="9.01" y2="6"/><line x1="15" y1="6" x2="15.01" y2="6"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg>
+                            </div>
+                            <h3 class="font-display font-bold text-sm text-white">PyMEs & Corporativo</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">Enlaces dedicados simétricos, redes privadas virtuales, conexiones punto a punto y soluciones FibexCloud.</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 border-indigo-400/25 space-y-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-400/15 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                            </div>
+                            <h3 class="font-display font-bold text-sm text-white">Ecosistema Digital</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">Entretenimiento con Fibex Play, beneficios Club Fibex, Oficina Móvil, asistente Sofía y seguridad Niu Protector.</p>
+                        </div>
+
+                        <div class="glass-card rounded-2xl p-4 sm:p-5 border-sky-400/25 space-y-2.5">
+                            <div class="w-10 h-10 rounded-xl bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-sky-300">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            </div>
+                            <h3 class="font-display font-bold text-sm text-white">Respaldo & Soporte</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">Centro de control en Valencia, instalación certificada, monitoreo continuo de red y atención técnica 24/7.</p>
+                        </div>
+                    </section>
+
+                    <!-- COBERTURA GEOGRÁFICA Y PORTALES -->
+                    <section class="glass-card rounded-2xl px-5 py-4 border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-mint mr-1">Cobertura Nacional:</span>
+                            <span class="px-2.5 py-1 rounded-full bg-fibex-mint/15 border border-fibex-mint/40 text-[11px] font-bold text-fibex-mint">Carabobo (Sede)</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Distrito Capital</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Miranda</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Aragua</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Lara</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Anzoátegui</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">La Guaira</span>
+                            <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/15 text-[11px] text-slate-200">Barinas</span>
+                        </div>
+                        <span class="font-mono text-[11px] text-fibex-cyan shrink-0">pagos.fibextelecom.net</span>
+                    </section>
+
+                    <!-- ACCESO DIRECTO A CATEGORÍAS DEL CATÁLOGO -->
+                    <section class="glass-card rounded-3xl p-5 sm:p-6 border-white/10">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-cyan">Estructura del Catálogo</span>
+                                <h2 class="font-display font-extrabold text-sm sm:text-base uppercase tracking-wider text-white">Categorías Oficiales</h2>
+                            </div>
+                            <button type="button" onclick="goToBookPage(1)" class="text-xs font-bold text-fibex-mint hover:underline">Ver Índice Clasificado →</button>
+                        </div>
+                        <div id="circular-categories-strip" class="grid grid-cols-4 sm:grid-cols-8 gap-3"></div>
+                    </section>
+                </div>
+
+                <!-- PÁGINA 2: PROMOCIONES ACTIVAS + ÍNDICE CLASIFICADO -->
+                <div id="book-sec-offers" class="space-y-8">
+                    <!-- CARRUSEL DE PROMOCIONES ACTIVAS -->
+                    <section id="carousel-section">
+                        <div id="carousel-wrapper" class="hud-frame relative rounded-3xl overflow-hidden border border-fibex-cyan/35 bg-fibex-deep/85 shadow-[0_25px_70px_-20px_rgba(0,212,255,0.3)]">
+                            <div id="carousel-track" class="carousel-track">
+                                <!-- Slides dinámicos -->
+                            </div>
+                            <button onclick="moveCarousel(-1)" aria-label="Anterior" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-fibex-navy/80 hover:bg-fibex-mint hover:text-fibex-navy border border-fibex-cyan/40 text-white flex items-center justify-center backdrop-blur-md transition">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+                            </button>
+                            <button onclick="moveCarousel(1)" aria-label="Siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-fibex-navy/80 hover:bg-fibex-mint hover:text-fibex-navy border border-fibex-cyan/40 text-white flex items-center justify-center backdrop-blur-md transition">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                            <div id="carousel-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2"></div>
+                        </div>
+                    </section>
+
+                    <!-- EXPLORADOR CLASIFICADO POR CATEGORÍAS (SIN SUBCATEGORÍAS) -->
+                    <section id="classified-categories-hub" class="space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <span class="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-widest text-fibex-mint">
+                                    <span class="w-2 h-2 rounded-full bg-fibex-mint animate-pulse"></span>
+                                    Índice Clasificado del Libro
+                                </span>
+                                <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mt-0.5">Explora por Categoría</h2>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="button" onclick="goToBookPage(9)" class="px-4 py-2 rounded-xl bg-fibex-mint/15 hover:bg-fibex-mint/25 border border-fibex-mint/40 text-xs font-bold text-fibex-mint transition">
+                                    Ver Todo el Catálogo →
+                                </button>
+                            </div>
+                        </div>
+                        <div id="classified-groups-container" class="space-y-5"></div>
+                    </section>
+                </div>
+
+                <!-- PÁGINAS 3–10: VISOR DE CATEGORÍAS Y CATÁLOGO COMPLETO -->
+                <div id="book-sec-catalog" class="space-y-6">
+                    <!-- Cabecera de Capítulo (visible en Páginas 3–9) -->
+                    <section id="book-chapter-header" class="hidden glass-card rounded-3xl p-5 sm:p-6 border-fibex-cyan/30 flex flex-wrap items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div id="chapter-icon-box" class="w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0"></div>
+                            <div>
+                                <span id="chapter-badge" class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-mint">Capítulo del Catálogo</span>
+                                <h2 id="chapter-title" class="font-display text-xl sm:text-2xl font-extrabold text-white">Categoría</h2>
+                                <p id="chapter-desc" class="text-xs text-slate-300 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="goToBookPage(1)" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">Índice</button>
+                            <button type="button" onclick="goToBookPage(9)" class="px-3.5 py-2 rounded-xl bg-fibex-cyan/15 hover:bg-fibex-cyan/25 border border-fibex-cyan/40 text-xs font-bold text-fibex-cyan transition">Ver Todos</button>
+                        </div>
+                    </section>
+
+                    <!-- Buscador -->
+                    <section id="catalog-viewer">
+                        <div class="relative w-full group">
+                            <svg class="w-5 h-5 text-fibex-mint/80 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none transition group-focus-within:text-fibex-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="search-input" oninput="handleSearchInput()" placeholder="Buscar plan, velocidad (ej. 1 Gbps) o instalación gratis..."
+                                class="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-fibex-deep/75 backdrop-blur-xl border border-fibex-cyan/25 focus:border-fibex-mint focus:outline-none focus:ring-2 focus:ring-fibex-mint/25 text-sm text-white placeholder-slate-400 transition shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+                            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Pestañas de Categorías -->
+                    <section id="category-tabs-section">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-fibex-mint">
+                                <span class="w-2 h-2 rounded-full bg-fibex-mint animate-pulse"></span>
+                                Ecosistema Comercial Fibex
+                            </span>
+                            <span id="results-counter" class="font-mono text-xs text-fibex-cyan/80 font-medium">Mostrando 0 resultados</span>
+                        </div>
+                        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"></div>
+
+                        <!-- Banner Catálogo Anexo SmartBuy / Niu Protector (Sin Subcategorías) -->
+                        <div id="alliance-panel" class="hidden mt-4 glass-card hud-frame rounded-3xl p-4 sm:p-5 border-indigo-400/35">
+                            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                                <div class="space-y-1">
+                                    <span class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/40 text-indigo-300 font-mono text-[10px] font-bold uppercase tracking-widest">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-fibex-mint animate-pulse"></span>
+                                        Catálogo Anexo • Alianza SmartBuy / Niu Protector
+                                    </span>
+                                    <h2 class="font-display font-bold text-base sm:text-lg text-white">Beneficios, Financiamiento y Seguridad Inteligente</h2>
+                                    <p class="text-xs text-slate-300">Productos destacados integrados al ecosistema Fibex. Para consultar todas las especificaciones del catálogo completo, abre o descarga el PDF oficial.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button type="button" onclick="openModal('pdf-catalog-modal')" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy text-xs font-extrabold transition shadow-[0_6px_18px_rgba(38,254,191,0.25)]">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                        <span>Ver Catálogo PDF</span>
+                                    </button>
+                                    <a href="./assets/catalogo-smartbuy-niu.pdf" download="Catalogo-SmartBuy-Niu-Protector.pdf" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/15 text-xs font-bold text-slate-200 transition">
+                                        <svg class="w-4 h-4 text-fibex-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                        <span>Descargar PDF</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Grid / Lista de Tarjetas -->
+                    <section id="promotions-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+                    <!-- Estado Vacío -->
+                    <section id="empty-state" class="hidden glass-card rounded-3xl p-12 text-center">
+                        <h3 class="font-display text-lg font-bold text-white mb-2">No encontramos coincidencias</h3>
+                        <p class="text-sm text-slate-400 mb-5">Intenta con otro término o explora todas las categorías del ecosistema.</p>
+                        <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy font-bold text-sm hover:brightness-110 transition">Ver todo el catálogo</button>
+                    </section>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- BARRA INFERIOR DE PASE DE PÁGINAS DEL LIBRO -->
+        <section id="book-bottom-bar" class="mt-8 glass-card rounded-2xl px-4 py-3.5 border-fibex-cyan/25 flex flex-wrap items-center justify-between gap-3">
+            <button type="button" id="book-prev-bottom" onclick="prevBookPage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/5 hover:bg-fibex-cyan/15 border border-white/15 text-xs font-bold text-white disabled:opacity-35 disabled:pointer-events-none transition">
+                <span>←</span>
+                <span id="book-prev-label">Página Anterior</span>
+            </button>
+            <span id="book-bottom-indicator" class="font-mono text-xs text-fibex-cyan font-bold">Página 1 de 10</span>
+            <button type="button" id="book-next-bottom" onclick="nextBookPage()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-xs font-extrabold text-fibex-navy disabled:opacity-35 disabled:pointer-events-none transition">
+                <span id="book-next-label">Página Siguiente</span>
+                <span>→</span>
+            </button>
+        </section>
+    </main>
+
+    <!-- Footer Corporativo Futurista -->
+    <footer class="border-t border-fibex-cyan/20 bg-fibex-navy/70 backdrop-blur-xl py-8 pb-24 sm:pb-10 px-4">
+        <div class="max-w-7xl mx-auto sm:pr-56 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-4">
+                <img src="https://fibextelecom.com/wp-content/uploads/2023/09/Fibex-logo-white.png" alt="Fibex Telecom" class="h-6 w-auto opacity-90" onerror="this.style.display='none'">
+                <span class="hidden sm:inline text-slate-600">|</span>
+                <img src="https://fibextelecom.com/wp-content/uploads/2023/11/FIBEX-PLAY.png" alt="Fibex Play" class="h-5 w-auto opacity-80" onerror="this.style.display='none'">
+                <img src="https://fibextelecom.com/wp-content/uploads/2023/11/club-fibex-logo.png" alt="Club Fibex" class="h-5 w-auto opacity-80" onerror="this.style.display='none'">
+            </div>
+            <div class="text-center sm:text-right">
+                <p class="font-display font-bold text-slate-200 mb-0.5">Catálogo Digital Oficial • Fibex Telecom Venezuela</p>
+                <p>Precios de referencia expresados en USD. Costos de instalación y promociones sujetos a factibilidad técnica.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón Flotante: Salir de Simulación (SOLO visible en simulación interna desde Matriz) -->
+    <button id="exit-simulation-btn" onclick="exitAdvisorSimulation()" class="hidden fixed bottom-20 right-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-fibex-navy font-extrabold text-xs sm:text-sm shadow-2xl shadow-amber-500/30 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <span>Salir de simulación y volver a Matriz</span>
+    </button>
+
+    <!-- Botón Flotante WhatsApp (Vista Web) -->
+    <a id="floating-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="fixed bottom-5 right-5 z-30 inline-flex items-center gap-2.5 px-5 py-3.5 rounded-full bg-gradient-to-r from-[#25D366] to-fibex-mint hover:brightness-110 text-[#02120a] font-extrabold text-sm shadow-[0_12px_35px_rgba(38,254,191,0.38)] transition hover:scale-105">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <span class="hidden sm:inline" id="floating-wa-label">Hablar con Asesor</span>
+    </a>
+
+    <!-- ================= MODAL PIN DE ACCESO MATRIZ ================= -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card hud-frame rounded-3xl w-full max-w-sm p-6 border border-fibex-cyan/40">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-fibex-brand/60 border border-fibex-cyan/40 flex items-center justify-center text-fibex-mint">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <div>
+                        <h3 class="font-display font-bold text-white text-base">Acceso Panel Matriz</h3>
+                        <p class="text-[11px] text-slate-400">Control centralizado en tiempo real</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('pin-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+            </div>
+            <form onsubmit="verifyMatrixPin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1.5">Ingresa el PIN de seguridad</label>
+                    <input type="password" id="pin-input" required placeholder="••••" maxlength="12"
+                        class="w-full px-4 py-3 rounded-xl bg-fibex-navy/90 border border-fibex-cyan/25 focus:border-fibex-mint focus:outline-none text-center text-lg tracking-[0.35em] font-mono font-bold text-white">
+                    <p class="text-[11px] text-fibex-mint/85 mt-2 text-center">PIN inicial: 2026 (modificable en Configuración)</p>
+                </div>
+                <p id="pin-error" class="hidden text-xs text-red-400 text-center font-semibold">PIN incorrecto. Intenta nuevamente.</p>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('pin-modal')" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-200 text-sm font-semibold">Cancelar</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy text-sm font-extrabold">Ingresar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= DRAWER PANEL MATRIZ (4 PESTAÑAS) ================= -->
+    <div id="drawer-overlay" onclick="closeMatrixDrawer()" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm"></div>
+    <aside id="matrix-drawer" class="fixed top-0 right-0 z-50 w-full max-w-lg h-screen bg-[#030A1F]/95 backdrop-blur-2xl border-l border-fibex-cyan/30 shadow-2xl translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-fibex-navy/85">
+            <div>
+                <h2 class="font-display font-extrabold text-white text-base flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-fibex-mint pulse-cyan"></span>
+                    Panel Matriz Fibex
+                </h2>
+                <p class="text-[11px] text-slate-400">Cada cambio actualiza todas las copias al instante</p>
+            </div>
+            <button onclick="closeMatrixDrawer()" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white">✕</button>
+        </div>
+
+        <!-- 4 Pestañas -->
+        <div class="grid grid-cols-4 gap-1.5 p-3 border-b border-white/10 bg-fibex-navy/60">
+            <button id="mtab-btn-plans" onclick="switchMatrixTab('plans')" class="py-2 px-1 rounded-xl text-[11px] font-bold bg-fibex-mint/20 text-fibex-mint border border-fibex-mint/40 transition">Planes</button>
+            <button id="mtab-btn-carousel" onclick="switchMatrixTab('carousel')" class="py-2 px-1 rounded-xl text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">Carrusel</button>
+            <button id="mtab-btn-advisors" onclick="switchMatrixTab('advisors')" class="py-2 px-1 rounded-xl text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">Asesores & QR</button>
+            <button id="mtab-btn-config" onclick="switchMatrixTab('config')" class="py-2 px-1 rounded-xl text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition">Config</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <!-- Pestaña 1: Planes y Costos -->
+            <div id="mtab-plans" class="space-y-3">
+                <button onclick="openPromoModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-sm transition">+ Nuevo Plan / Producto</button>
+                <div id="matrix-plans-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Pestaña 2: Carrusel Promos -->
+            <div id="mtab-carousel" class="hidden space-y-3">
+                <button onclick="openSlideModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-sm transition">+ Nueva Promoción en Carrusel</button>
+                <div id="matrix-carousel-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Pestaña 3: Asesores & QR -->
+            <div id="mtab-advisors" class="hidden space-y-4">
+                <button onclick="openAdvisorModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-sm transition">+ Agregar Nuevo Asesor y Generar QR</button>
+                <div id="matrix-advisors-list" class="space-y-3"></div>
+            </div>
+
+            <!-- Pestaña 4: Configuración Matriz -->
+            <div id="mtab-config" class="hidden space-y-4">
+                <div class="p-3.5 rounded-2xl bg-fibex-navy/80 border border-white/10 flex items-center justify-between text-xs">
+                    <span class="text-slate-300 font-semibold">Estado de Sincronización</span>
+                    <span id="config-sync-status" class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">Conectado</span>
+                </div>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre Comercial Matriz</label>
+                        <input type="text" id="cfg-company" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp Central</label>
+                            <input type="text" id="cfg-phone" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white" placeholder="584120000000">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 mb-1">PIN de Seguridad</label>
+                            <input type="text" id="cfg-pin" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white" placeholder="2026">
+                        </div>
+                    </div>
+                    <button onclick="saveMatrixConfig()" class="w-full py-2.5 rounded-xl bg-fibex-electric hover:bg-blue-500 text-white font-bold text-sm transition">Guardar Configuración</button>
+                </div>
+
+                <hr class="border-white/10">
+
+                <div class="space-y-2.5">
+                    <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Respaldo de Datos</p>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="exportConfigJSON()" class="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white">Exportar JSON</button>
+                        <label class="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white text-center cursor-pointer">
+                            Importar JSON
+                            <input type="file" accept=".json" class="hidden" onchange="importConfigJSON(event)">
+                        </label>
+                    </div>
+                    <button onclick="openResetConfirm()" class="w-full py-2.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold transition">Restaurar Catálogo Predeterminado</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MODAL: VER DETALLES DE PLAN ================= -->
+    <div id="details-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card hud-frame rounded-3xl w-full max-w-xl overflow-hidden border border-fibex-cyan/40 my-auto">
+            <div id="details-banner" class="relative h-52 overflow-hidden stage-grid-bg"></div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 id="details-title" class="font-display text-2xl font-extrabold text-white"></h3>
+                        <p id="details-speed" class="font-mono text-sm font-bold mt-0.5"></p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span id="details-old-price" class="block text-xs text-slate-400 line-through"></span>
+                        <span id="details-price" class="font-display text-3xl font-extrabold text-white"></span>
+                        <span id="details-period" class="block text-xs text-slate-400"></span>
+                    </div>
+                </div>
+
+                <div id="details-install-box" class="flex items-center justify-between px-4 py-3 rounded-2xl border text-sm"></div>
+
+                <div>
+                    <span class="block font-mono text-[11px] font-bold uppercase tracking-wider text-fibex-mint mb-2">Beneficios Incluidos</span>
+                    <ul id="details-benefits" class="space-y-2 text-sm text-slate-200"></ul>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/20 space-y-2.5">
+                    <p class="text-xs font-bold text-fibex-mint">Personaliza tu solicitud para el asesor (opcional)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" id="client-name-input" placeholder="Tu nombre (ej. Carlos Pérez)" class="px-3.5 py-2.5 rounded-xl bg-fibex-deep border border-white/15 text-xs text-white focus:border-fibex-mint focus:outline-none">
+                        <input type="text" id="client-zone-input" placeholder="Tu zona / sector (ej. Prebo, Valencia)" class="px-3.5 py-2.5 rounded-xl bg-fibex-deep border border-white/15 text-xs text-white focus:border-fibex-mint focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 pt-1">
+                    <button onclick="sendWhatsAppFromDetails()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint hover:brightness-110 text-[#02120a] font-extrabold text-sm transition">
+                        Solicitar por WhatsApp
+                    </button>
+                    <button onclick="closeModal('details-modal')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: VER Y DESCARGAR TARJETA QR ================= -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card hud-frame rounded-3xl w-full max-w-md p-6 border border-fibex-mint/40 text-center space-y-4">
+            <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-bold uppercase tracking-widest text-fibex-mint">Tarjeta QR • Enlace Celular</span>
+                <button onclick="closeModal('qr-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+            </div>
+            <div>
+                <h3 id="qr-modal-title" class="font-display text-xl font-extrabold text-white">FIBEX TELECOM</h3>
+                <p id="qr-modal-subtitle" class="text-xs text-slate-300 mt-0.5">Escanea para abrir en vista celular</p>
+            </div>
+            <div class="inline-block p-4 rounded-2xl bg-white shadow-[0_0_30px_rgba(38,254,191,0.28)]">
+                <div id="qr-code-render" class="flex items-center justify-center"></div>
+            </div>
+            <p id="qr-modal-phone" class="text-xs font-mono text-fibex-mint font-bold"></p>
+
+            <!-- Enlace Web Celular Integrado -->
+            <div class="p-3 rounded-2xl bg-fibex-navy/90 border border-fibex-cyan/30 text-left space-y-2">
+                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-fibex-cyan">Link para Web Celular (QR):</span>
+                <p id="qr-modal-url-preview" class="text-[11px] font-mono text-slate-300 break-all leading-snug"></p>
+                <a id="qr-modal-open-link" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 py-2 rounded-xl bg-fibex-cyan/15 hover:bg-fibex-cyan/25 border border-fibex-cyan/45 text-fibex-cyan text-xs font-extrabold transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                    <span>Abrir Enlace en Vista Celular</span>
+                </a>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <button onclick="downloadQRCardPNG()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-xs sm:text-sm transition">
+                    Descargar Tarjeta QR (PNG)
+                </button>
+                <button onclick="copyCurrentQRLink()" class="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs sm:text-sm transition">
+                    Copiar Enlace
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: GUARDAR E INSTALAR EN CELULAR (PWA) ================= -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card hud-frame rounded-3xl w-full max-w-md p-6 border border-fibex-mint/40 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="./assets/fibex-app-icon.png" alt="Fibex App" class="w-11 h-11 rounded-2xl border border-fibex-mint/50 shadow-lg">
+                    <div>
+                        <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-mint">App Web Instalable</span>
+                        <h3 class="font-display font-bold text-white text-base">Guardar Fibex en tu Celular</h3>
+                    </div>
+                </div>
+                <button onclick="closeModal('install-guide-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">✕</button>
+            </div>
+
+            <p id="install-advisor-note" class="text-xs text-slate-300 leading-relaxed">
+                Guarda este catálogo como aplicación directa en la pantalla de inicio de tu celular para consultarlo en 1 toque.
+            </p>
+
+            <button type="button" id="native-install-trigger" onclick="triggerNativeInstall()" class="hidden w-full py-3 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint hover:brightness-110 text-fibex-navy font-extrabold text-sm transition shadow-[0_8px_24px_rgba(38,254,191,0.3)]">
+                Instalar App Ahora en este Dispositivo
+            </button>
+
+            <div class="space-y-2.5 text-xs">
+                <div class="p-3.5 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/25 space-y-1">
+                    <p class="font-bold text-fibex-mint">Android (Chrome / Edge)</p>
+                    <p class="text-slate-300">Toca el menú <strong>⋮</strong> del navegador y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/25 space-y-1">
+                    <p class="font-bold text-fibex-cyan">iPhone / iPad (Safari)</p>
+                    <p class="text-slate-300">Toca el botón <strong>Compartir</strong> y elige <strong>"Agregar a inicio"</strong> para crear el icono de Fibex.</p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-fibex-deep/80 border border-white/10 space-y-2">
+                <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">Enlace Web Celular Actual</span>
+                <p id="install-mobile-url-text" class="text-[11px] font-mono text-fibex-mint break-all"></p>
+                <button type="button" onclick="copyCurrentMobileLink()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white transition">Copiar Enlace</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CREAR / EDITAR ASESOR ================= -->
+    <div id="advisor-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-md overflow-hidden border border-fibex-cyan/35">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-fibex-navy/70">
+                <h3 id="advisor-modal-title" class="font-display font-bold text-white">Nuevo Asesor Comercial</h3>
+                <button onclick="closeModal('advisor-modal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveAdvisor(event)" class="p-6 space-y-3.5">
+                <input type="hidden" id="adv-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre Completo *</label>
+                    <input type="text" id="adv-name" required placeholder="Ej: Luis Martínez" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">WhatsApp (con código país) *</label>
+                    <input type="text" id="adv-phone" required placeholder="Ej: 584121234567" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Zona / Franquicia *</label>
+                        <input type="text" id="adv-zone" required placeholder="Ej: Valencia, Carabobo" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Código de Asesor *</label>
+                        <input type="text" id="adv-code" required placeholder="Ej: AS-VAL01" class="w-full px-3.5 py-2.5 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white uppercase">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('advisor-modal')" class="px-4 py-2.5 rounded-xl bg-white/10 text-sm font-semibold text-white">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-sm font-extrabold">Guardar y Generar QR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CREAR / EDITAR PLAN ================= -->
+    <div id="promo-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card rounded-3xl w-full max-w-xl overflow-hidden border border-fibex-cyan/35 my-auto">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-fibex-navy/70">
+                <h3 id="promo-modal-title" class="font-display font-bold text-white">Nuevo Plan / Producto</h3>
+                <button onclick="closeModal('promo-modal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form id="promo-form" onsubmit="savePromotion(event)" class="p-6 space-y-3.5 max-h-[80vh] overflow-y-auto">
+                <input type="hidden" id="promo-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Nombre del Plan *</label>
+                        <input type="text" id="promo-name" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Categoría *</label>
+                        <select id="promo-category" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                            <option value="Conectados">Conectados</option>
+                            <option value="Cinéfilos">Cinéfilos</option>
+                            <option value="Familiar">Familiar</option>
+                            <option value="Gamer">Gamer</option>
+                            <option value="Empresas / PyMEs">Empresas / PyMEs</option>
+                            <option value="Equipos & Hardware">Equipos & Hardware</option>
+                            <option value="Ecosistema & Alianzas">Ecosistema & Alianzas</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Velocidad / Detalle *</label>
+                    <input type="text" id="promo-speed" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Precio *</label>
+                        <input type="text" id="promo-price" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Anterior</label>
+                        <input type="text" id="promo-old-price" class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Periodo *</label>
+                        <input type="text" id="promo-period" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white" value="/mes">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Costo Instalación *</label>
+                        <input type="text" id="promo-install-cost" required placeholder="Gratis / $15 Promo" class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Inst. Anterior</label>
+                        <input type="text" id="promo-old-install-cost" placeholder="$40" class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Etiqueta (opc.)</label>
+                        <input type="text" id="promo-badge" placeholder="Más Popular" class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">URL Imagen</label>
+                        <input type="url" id="promo-image" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Beneficios (uno por línea) *</label>
+                    <textarea id="promo-benefits" rows="3" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('promo-modal')" class="px-4 py-2.5 rounded-xl bg-white/10 text-sm font-semibold text-white">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-sm font-extrabold">Guardar y Sincronizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CREAR / EDITAR SLIDE ================= -->
+    <div id="slide-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card rounded-3xl w-full max-w-lg overflow-hidden border border-fibex-cyan/35 my-auto">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-fibex-navy/70">
+                <h3 id="slide-modal-title" class="font-display font-bold text-white">Promoción Carrusel</h3>
+                <button onclick="closeModal('slide-modal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <form id="slide-form" onsubmit="saveSlide(event)" class="p-6 space-y-3.5">
+                <input type="hidden" id="slide-id">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Título *</label>
+                    <input type="text" id="slide-title" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Descripción *</label>
+                    <textarea id="slide-desc" rows="2" required class="w-full px-3.5 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white"></textarea>
+                </div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Precio *</label>
+                        <input type="text" id="slide-price" required class="w-full px-3 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Instalación *</label>
+                        <input type="text" id="slide-install" required class="w-full px-3 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Inst. Ant.</label>
+                        <input type="text" id="slide-old-install" class="w-full px-3 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">URL Imagen</label>
+                    <input type="url" id="slide-image" class="w-full px-3 py-2 rounded-xl bg-fibex-navy border border-white/15 text-sm text-white">
+                </div>
+                <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                    <input type="checkbox" id="slide-active" checked class="rounded"> Promoción Activa
+                </label>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('slide-modal')" class="px-4 py-2.5 rounded-xl bg-white/10 text-sm font-semibold text-white">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-sm font-extrabold">Guardar Slide</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: CATÁLOGO PDF ANEXO SMARTBUY / NIU PROTECTOR ================= -->
+    <div id="pdf-catalog-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="glass-card hud-frame rounded-3xl w-full max-w-5xl overflow-hidden border border-fibex-cyan/40 flex flex-col">
+            <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-fibex-navy/90">
+                <div>
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-mint">Documento Anexo Oficial</span>
+                    <h3 class="font-display font-bold text-white text-base sm:text-lg">Catálogo SmartBuy • Niu Protector</h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="./assets/catalogo-smartbuy-niu.pdf" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-fibex-cyan/20 border border-white/15 text-xs font-bold text-white transition">Abrir en pestaña</a>
+                    <a href="./assets/catalogo-smartbuy-niu.pdf" download="Catalogo-SmartBuy-Niu-Protector.pdf" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-xs font-extrabold transition">Descargar PDF</a>
+                    <button onclick="closeModal('pdf-catalog-modal')" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">✕</button>
+                </div>
+            </div>
+            <div class="p-3 sm:p-4 bg-[#02081A]">
+                <iframe src="./assets/catalogo-smartbuy-niu.pdf" title="Catálogo SmartBuy Niu Protector" class="w-full h-[72vh] rounded-2xl border border-fibex-cyan/20 bg-slate-900"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL CONFIRMACIÓN ================= -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-sm p-6 border border-white/20">
+            <h3 id="confirm-title" class="font-display font-bold text-white text-lg mb-2">Confirmar</h3>
+            <p id="confirm-message" class="text-sm text-slate-300 mb-5"></p>
+            <div class="flex justify-end gap-2.5">
+                <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-xl bg-white/10 text-sm font-semibold text-white">Cancelar</button>
+                <button id="confirm-action-btn" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-sm font-bold text-white">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-6 sm:translate-x-0 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-fibex-navy/95 border border-fibex-mint/45 shadow-[0_12px_32px_rgba(38,254,191,0.2)] text-xs sm:text-sm font-semibold text-white">
+        <span class="w-2.5 h-2.5 rounded-full bg-fibex-mint shadow-[0_0_8px_#26FEBF]"></span>
+        <span id="toast-message">Listo</span>
+    </div>
+
+    <!-- Script Principal Vista Web con Firebase Firestore + Núcleo Compartido -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            ICONS,
+            CATEGORIES,
+            BOOK_PAGES,
+            CLASSIFIED_GROUPS,
+            LOCAL_STORAGE_KEY,
+            cloneDefaultCatalog,
+            loadLocalCatalog,
+            saveLocalCatalog,
+            getWebCatalogUrl,
+            getMobileCatalogUrl,
+            extractAdvisorParam,
+            isCutoutImage,
+            esc,
+            buildPlanWhatsAppURL as buildCorePlanWaUrl,
+            updateDynamicManifest,
+            generateQRCardPNG
+        } from "./catalog-core.js";
+
+        // Spotlight interactivo en el fondo
+        window.addEventListener('pointermove', (e) => {
+            document.documentElement.style.setProperty('--mouse-x', `${e.clientX}px`);
+            document.documentElement.style.setProperty('--mouse-y', `${e.clientY}px`);
+        }, { passive: true });
+
+        // Íconos y Categorías importados desde ./catalog-core.js
+
+        // Datos maestros importados desde ./catalog-core.js
+
+        // ================= ESTADO GLOBAL VISTA WEB =================
+        let catalogData = loadLocalCatalog();
+        let db = null;
+        let currentUser = null;
+        let masterDocRef = null;
+        let isMatrixUnlocked = false;
+        let urlAdvisorId = null;
+        let simulatedAdvisorId = null;
+        let currentCategory = 'Todos';
+        let currentBookPage = 0;
+        let activeDetailsPromo = null;
+        let currentSlideIndex = 0;
+        let carouselTimer = null;
+        let touchStartX = 0;
+        let activeQRContext = { title: '', subtitle: '', phoneText: '', url: '' };
+        let deferredInstallPrompt = null;
+
+        // Detectar ?asesor= y redirigir enlaces heredados ?vista=movil hacia movil.html
+        function detectAdvisorParam() {
+            const { advisorId, vista } = extractAdvisorParam();
+            urlAdvisorId = advisorId;
+            if (vista === 'movil' || vista === 'mobile' || vista === 'app') {
+                window.location.replace(getMobileCatalogUrl(urlAdvisorId));
+                return false;
+            }
+            return true;
+        }
+
+        function getCurrentMobileShareUrl() {
+            const adv = getActiveAdvisor();
+            return getMobileCatalogUrl(adv ? adv.id : null);
+        }
+
+        window.handleInstallAppClick = () => {
+            const adv = getActiveAdvisor();
+            const note = document.getElementById('install-advisor-note');
+            const urlEl = document.getElementById('install-mobile-url-text');
+            const nativeBtn = document.getElementById('native-install-trigger');
+            const shareUrl = getCurrentMobileShareUrl();
+
+            if (note) {
+                note.innerHTML = adv
+                    ? `Guarda en tu celular el catálogo portátil de <strong class="text-fibex-mint">${esc(adv.name)}</strong> (${esc(adv.zone)}) como aplicación de acceso directo.`
+                    : 'Guarda este catálogo como aplicación directa en la pantalla de inicio de tu celular para consultarlo en 1 toque.';
+            }
+            if (urlEl) urlEl.textContent = shareUrl;
+            if (nativeBtn) nativeBtn.classList.toggle('hidden', !deferredInstallPrompt);
+            openModal('install-guide-modal');
+        };
+
+        window.triggerNativeInstall = async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Aplicación Fibex instalada en tu dispositivo');
+                closeModal('install-guide-modal');
+            }
+            deferredInstallPrompt = null;
+        };
+
+        window.copyCurrentMobileLink = () => {
+            copyText(getCurrentMobileShareUrl(), 'Enlace Celular Portátil copiado');
+        };
+
+        function getActiveAdvisor() {
+            const targetId = simulatedAdvisorId || urlAdvisorId;
+            if (!targetId) return null;
+            return (catalogData.advisors || []).find(a => a.id === targetId) || null;
+        }
+
+        function isReadOnlyCopy() {
+            return Boolean(urlAdvisorId || simulatedAdvisorId);
+        }
+
+        function getEffectivePhone() {
+            const adv = getActiveAdvisor();
+            return adv ? adv.phone : (catalogData.config.centralPhone || '584120000000');
+        }
+
+        // ================= FIREBASE FIRESTORE INIT =================
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncBadge(false, 'Modo Local');
+                    renderAll();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fibex-default-app';
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                masterDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'fibex_catalog', 'master');
+
+                onSnapshot(masterDocRef, async (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data && Array.isArray(data.plans)) {
+                            catalogData = data;
+                        }
+                    } else if (!urlAdvisorId) {
+                        await setDoc(masterDocRef, catalogData);
+                    }
+                    updateSyncBadge(true, 'Sincronizado en tiempo real');
+                    renderAll();
+                }, (error) => {
+                    console.error('Firestore onSnapshot error:', error);
+                    updateSyncBadge(false, 'Sin conexión nube');
+                    renderAll();
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateSyncBadge(false, 'Modo Local');
+                renderAll();
+            }
+        }
+
+        async function persistCatalogToCloud(toastMsg) {
+            saveLocalCatalog(catalogData);
+            renderAll();
+            if (db && masterDocRef && currentUser) {
+                try {
+                    await setDoc(masterDocRef, catalogData);
+                    showToast(toastMsg || 'Sincronizado en tiempo real');
+                } catch (e) {
+                    console.error('Error guardando en Firestore:', e);
+                    showToast('Guardado local (error de nube)');
+                }
+            } else {
+                showToast(toastMsg || 'Cambios guardados y listos en Web y Celular');
+            }
+        }
+
+        function updateSyncBadge(online, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            const cfgStatus = document.getElementById('config-sync-status');
+            if (label) label.textContent = text;
+            if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${online ? 'bg-fibex-mint animate-pulse' : 'bg-amber-400'}`;
+            if (cfgStatus) {
+                cfgStatus.textContent = online ? 'Conectado en tiempo real' : text;
+                cfgStatus.className = `px-2.5 py-1 rounded-full text-xs font-bold ${online ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`;
+            }
+        }
+
+        // ================= RENDER GENERAL =================
+        function renderAll() {
+            updateModeUI();
+            renderCarousel();
+            renderCircularCategories();
+            renderClassifiedCategories();
+            renderCategoryTabs();
+            renderAlliancePanel();
+            renderBookUI();
+            renderPromotions();
+            if (!isReadOnlyCopy() && isMatrixUnlocked) {
+                renderMatrixLists();
+                fillConfigForm();
+            }
+        }
+
+        function updateModeUI() {
+            const adv = getActiveAdvisor();
+            const copyBar = document.getElementById('advisor-copy-bar');
+            const matrixBtn = document.getElementById('matrix-access-btn');
+            const exitSimBtn = document.getElementById('exit-simulation-btn');
+            const subtitle = document.getElementById('header-subtitle');
+            const floatingWa = document.getElementById('floating-wa-btn');
+            const floatingLabel = document.getElementById('floating-wa-label');
+
+            // Elementos dinámicos de la Portada Principal
+            const welcomeTitle = document.getElementById('welcome-title');
+            const welcomeSubtitle = document.getElementById('welcome-subtitle');
+            const coverAdvisorPill = document.getElementById('cover-advisor-pill');
+            const coverCompanyName = document.getElementById('cover-company-name');
+            const coverContactInfo = document.getElementById('cover-contact-info');
+            const coverWaBtn = document.getElementById('cover-wa-btn');
+            const coverWaLabel = document.getElementById('cover-wa-label');
+            const effectivePhone = getEffectivePhone();
+
+            if (adv) {
+                copyBar.classList.remove('hidden');
+                document.getElementById('advisor-bar-name').textContent = adv.name;
+                document.getElementById('advisor-bar-zone').textContent = `${adv.zone} • Cód: ${adv.code}`;
+                matrixBtn.classList.add('hidden');
+                subtitle.textContent = `Atendido por ${adv.name} • ${adv.zone}`;
+                floatingLabel.textContent = `Escribir a ${adv.name.split(' ')[0]}`;
+                const welcome = `¡Hola ${adv.name}! Estoy viendo tu Catálogo Oficial de Fibex Telecom (${adv.zone}) y deseo asesoría.`;
+                const waHref = `https://wa.me/${adv.phone}?text=${encodeURIComponent(welcome)}`;
+                floatingWa.href = waHref;
+
+                if (welcomeTitle) welcomeTitle.innerHTML = `Atención Personalizada <span class="neon-text-mint">Fibex Telecom</span>`;
+                if (welcomeSubtitle) welcomeSubtitle.innerHTML = `Estás siendo atendido por <strong class="text-white">${esc(adv.name)}</strong> (${esc(adv.zone)}). Explora nuestros planes 100% fibra óptica directa al hogar (FTTH), conectividad corporativa y ecosistema inteligente.`;
+                if (coverAdvisorPill) {
+                    coverAdvisorPill.textContent = `Asesor: ${adv.name} • ${adv.code}`;
+                    coverAdvisorPill.classList.remove('hidden');
+                }
+                if (coverCompanyName) coverCompanyName.textContent = `${catalogData.config.companyName || 'Corporación Fibex Telecom, C.A.'}`;
+                if (coverContactInfo) coverContactInfo.textContent = `WhatsApp Asesor: +${adv.phone} • ${adv.zone}`;
+                if (coverWaBtn) coverWaBtn.href = waHref;
+                if (coverWaLabel) coverWaLabel.textContent = `Escribir a ${adv.name.split(' ')[0]}`;
+                const navContact = document.getElementById('nav-contact-link');
+                if (navContact) navContact.href = waHref;
+            } else {
+                copyBar.classList.add('hidden');
+                matrixBtn.classList.remove('hidden');
+                document.getElementById('matrix-btn-text').textContent = isMatrixUnlocked ? 'Panel Matriz' : 'Acceso Matriz';
+                subtitle.textContent = `${catalogData.config.companyName || 'Corporación Fibex Telecom, C.A.'} • 100% Fibra Óptica`;
+                floatingLabel.textContent = 'Hablar con Asesor';
+                const welcome = `¡Hola! Estoy revisando el Catálogo Digital Oficial de Fibex Telecom y deseo información.`;
+                const waHref = `https://wa.me/${effectivePhone}?text=${encodeURIComponent(welcome)}`;
+                floatingWa.href = waHref;
+
+                if (welcomeTitle) welcomeTitle.innerHTML = `Conectividad de Alta Velocidad con <span class="neon-text-mint">100% Fibra Óptica</span> en Venezuela`;
+                if (welcomeSubtitle) welcomeSubtitle.innerHTML = `Con sede central en Valencia y despliegue masivo desde 2019–2020, <strong class="text-white">Fibex Telecom</strong> opera una extensa red propia de fibra directa al hogar (FTTH) y enlaces corporativos con velocidad simétrica, entretenimiento <strong class="text-white">Fibex Play</strong> y beneficios <strong class="text-white">Club Fibex</strong>.`;
+                if (coverAdvisorPill) coverAdvisorPill.classList.add('hidden');
+                if (coverCompanyName) coverCompanyName.textContent = `${catalogData.config.companyName || 'Corporación Fibex Telecom, C.A.'}`;
+                if (coverContactInfo) coverContactInfo.textContent = `+58 (412) 020-2020 • Asistente Virtual Sofía`;
+                if (coverWaBtn) coverWaBtn.href = waHref;
+                if (coverWaLabel) coverWaLabel.textContent = 'Contactar Asesor';
+                const navContact = document.getElementById('nav-contact-link');
+                if (navContact) navContact.href = waHref;
+            }
+
+            updateDynamicManifest(adv, 'web');
+            exitSimBtn.classList.toggle('hidden', !simulatedAdvisorId);
+        }
+
+        // ================= CARRUSEL FUTURISTA =================
+        function getActiveSlides() {
+            return (catalogData.carousel || []).filter(s => s.active);
+        }
+
+        function renderCarousel() {
+            const section = document.getElementById('carousel-section');
+            const track = document.getElementById('carousel-track');
+            const dots = document.getElementById('carousel-dots');
+            const slides = getActiveSlides();
+            if (!slides.length) {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            if (currentSlideIndex >= slides.length) currentSlideIndex = 0;
+
+            const adv = getActiveAdvisor();
+            track.innerHTML = slides.map(s => {
+                const isFree = /gratis|incluida|\$0/i.test(s.installCost);
+                let waMsg = `¡Hola${adv ? ' ' + adv.name : ''}! Quiero aprovechar la promoción: *${s.title}*\n• Precio: *${s.price}*\n• Instalación: *${s.installCost}*`;
+                const waUrl = `https://wa.me/${getEffectivePhone()}?text=${encodeURIComponent(waMsg)}`;
+                const cutout = isCutoutImage(s.image);
+
+                return `
+                    <div class="carousel-slide relative min-h-[360px] flex items-center overflow-hidden stage-grid-bg">
+                        <div class="absolute inset-0 bg-gradient-to-br from-fibex-brand/85 via-fibex-deep/90 to-fibex-navy"></div>
+                        ${s.image ? (
+                            cutout
+                                ? `<img src="${esc(s.image)}" alt="${esc(s.title)}" class="hidden lg:block absolute right-16 bottom-0 h-[92%] w-auto object-contain opacity-45 pointer-events-none float-holo drop-shadow-[0_0_32px_rgba(38,254,191,0.35)]" onerror="this.style.display='none'">`
+                                : `<img src="${esc(s.image)}" alt="${esc(s.title)}" class="absolute inset-0 w-full h-full object-cover opacity-45" onerror="this.style.display='none'">`
+                        ) : ''}
+                        <div class="absolute inset-0 bg-gradient-to-r from-fibex-navy/95 via-fibex-navy/75 to-fibex-navy/35"></div>
+                        <div class="relative z-10 w-full px-6 sm:px-14 py-9 pb-14 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                            <div class="lg:col-span-7 space-y-3.5">
+                                <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-fibex-mint/10 border border-fibex-mint/45 text-fibex-mint font-mono text-[11px] font-bold uppercase tracking-widest shadow-[0_0_15px_rgba(38,254,191,0.2)]">
+                                    <span class="w-2 h-2 rounded-full bg-fibex-mint animate-pulse"></span>
+                                    ${esc(s.tag || 'PROMO ACTIVA')}
+                                </span>
+                                <h1 class="font-display text-2xl sm:text-4xl font-extrabold text-white leading-tight tracking-tight">${esc(s.title)}</h1>
+                                <p class="text-sm text-slate-300 max-w-xl leading-relaxed">${esc(s.desc)}</p>
+                                <div class="flex flex-wrap gap-2.5 pt-2">
+                                    <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint hover:brightness-110 text-[#02120a] font-extrabold text-sm transition shadow-[0_8px_25px_rgba(38,254,191,0.3)]">
+                                        ${ICONS.wa} Solicitar Promo
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3 border-fibex-cyan/35">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-fibex-cyan">Precio Promo</span>
+                                    <span class="font-display text-2xl font-extrabold neon-text-mint">${esc(s.price)}</span>
+                                </div>
+                                <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${isFree ? 'bg-fibex-mint/12 border-fibex-mint/45 text-fibex-mint' : 'bg-amber-500/15 border-amber-400/40 text-amber-300'}">
+                                    <span class="inline-flex items-center gap-1.5 text-xs font-bold">${ICONS.wrench} Instalación</span>
+                                    <div class="text-right">
+                                        ${s.oldInstallCost ? `<span class="text-xs text-slate-400 line-through mr-1.5">${esc(s.oldInstallCost)}</span>` : ''}
+                                        <span class="font-extrabold text-sm">${esc(s.installCost)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            dots.innerHTML = slides.map((_, i) => `
+                <button onclick="goToSlide(${i})" class="h-1.5 rounded-full transition-all ${i === currentSlideIndex ? 'w-10 bg-fibex-mint shadow-[0_0_10px_#26FEBF]' : 'w-4 bg-white/30'}"></button>
+            `).join('');
+
+            updateCarouselPos();
+            startCarouselAuto();
+        }
+
+        function updateCarouselPos() {
+            const track = document.getElementById('carousel-track');
+            if (track) track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+            const dots = document.querySelectorAll('#carousel-dots button');
+            dots.forEach((d, i) => {
+                d.className = `h-1.5 rounded-full transition-all ${i === currentSlideIndex ? 'w-10 bg-fibex-mint shadow-[0_0_10px_#26FEBF]' : 'w-4 bg-white/30'}`;
+            });
+        }
+
+        window.moveCarousel = (step) => {
+            const total = getActiveSlides().length;
+            if (total <= 1) return;
+            currentSlideIndex = (currentSlideIndex + step + total) % total;
+            updateCarouselPos();
+            startCarouselAuto();
+        };
+
+        window.goToSlide = (idx) => {
+            currentSlideIndex = idx;
+            updateCarouselPos();
+            startCarouselAuto();
+        };
+
+        function startCarouselAuto() {
+            if (carouselTimer) clearInterval(carouselTimer);
+            if (getActiveSlides().length <= 1) return;
+            carouselTimer = setInterval(() => {
+                currentSlideIndex = (currentSlideIndex + 1) % getActiveSlides().length;
+                updateCarouselPos();
+            }, 5000);
+        }
+
+        // ================= SISTEMA DE LIBRO Y NAVEGACIÓN PLANTILLA =================
+        function renderCircularCategories() {
+            const el = document.getElementById('circular-categories-strip');
+            if (!el) return;
+            const order = ['Conectados', 'Cinéfilos', 'Familiar', 'Gamer', 'Empresas / PyMEs', 'Equipos & Hardware', 'Ecosistema & Alianzas', 'Todos'];
+            el.innerHTML = order.map(catName => {
+                const cat = CATEGORIES[catName] || CATEGORIES['Todos'];
+                const label = catName === 'Todos' ? 'Ver Todas' : (catName === 'Empresas / PyMEs' ? 'Empresas' : (catName === 'Equipos & Hardware' ? 'Equipos' : (catName === 'Ecosistema & Alianzas' ? 'Alianzas' : catName)));
+                return `
+                    <button type="button" onclick="openCategoryInBook('${catName}')" class="group flex flex-col items-center gap-2 p-2 rounded-2xl hover:bg-white/5 transition">
+                        <span class="w-14 h-14 rounded-full flex items-center justify-center border-2 transition duration-300 group-hover:scale-110" style="color:${cat.hex}; border-color:${cat.hex}66; background:${cat.hex}18; box-shadow: 0 0 18px ${cat.hex}22;">
+                            ${ICONS[cat.icon]}
+                        </span>
+                        <span class="text-[11px] font-bold text-slate-200 group-hover:text-white text-center leading-tight">${esc(label)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderBookUI(direction = 0) {
+            const bottomBar = document.getElementById('book-bottom-bar');
+            const sheet = document.getElementById('book-sheet');
+            const secCover = document.getElementById('book-sec-cover');
+            const secOffers = document.getElementById('book-sec-offers');
+            const secCatalog = document.getElementById('book-sec-catalog');
+            const chapterHeader = document.getElementById('book-chapter-header');
+            const searchBarSection = document.getElementById('catalog-viewer');
+            const tabsSection = document.getElementById('category-tabs-section');
+
+            if (!sheet) return;
+            const total = BOOK_PAGES.length;
+            const page = BOOK_PAGES[currentBookPage] || BOOK_PAGES[0];
+
+            // Actualizar navegación superior estilo plantilla
+            document.querySelectorAll('.nav-tpl-link').forEach(btn => {
+                const targetPage = Number(btn.getAttribute('data-nav-page'));
+                const isActive = (
+                    targetPage === currentBookPage ||
+                    (targetPage === 9 && currentBookPage >= 2 && currentBookPage <= 7)
+                );
+                btn.className = isActive
+                    ? 'nav-tpl-link text-fibex-mint border-b-2 border-fibex-mint pb-1 transition'
+                    : 'nav-tpl-link text-slate-300 hover:text-white border-b-2 border-transparent pb-1 transition';
+            });
+
+            if (bottomBar) bottomBar.classList.remove('hidden');
+
+            // Animación de pase de hoja
+            if (direction !== 0) {
+                sheet.classList.remove('book-page-next', 'book-page-prev');
+                void sheet.offsetWidth;
+                sheet.classList.add(direction > 0 ? 'book-page-next' : 'book-page-prev');
+            }
+
+            // Mostrar solo la sección de la página activa
+            secCover.classList.toggle('hidden', page.section !== 'cover');
+            secOffers.classList.toggle('hidden', page.section !== 'offers');
+            secCatalog.classList.toggle('hidden', page.section !== 'catalog');
+
+            if (page.section === 'catalog') {
+                const isSpecificCategory = page.category && page.category !== 'Todos';
+                if (chapterHeader) {
+                    chapterHeader.classList.toggle('hidden', !isSpecificCategory);
+                    if (isSpecificCategory) {
+                        const catMeta = CATEGORIES[page.category] || CATEGORIES['Conectados'];
+                        const iconBox = document.getElementById('chapter-icon-box');
+                        iconBox.innerHTML = ICONS[catMeta.icon];
+                        iconBox.style.color = catMeta.hex;
+                        iconBox.style.borderColor = `${catMeta.hex}55`;
+                        iconBox.style.background = `${catMeta.hex}18`;
+                        document.getElementById('chapter-badge').textContent = `Página ${currentBookPage + 1} de ${total} • Categoría`;
+                        document.getElementById('chapter-title').textContent = page.title;
+                        document.getElementById('chapter-desc').textContent = page.desc;
+                    }
+                }
+                if (searchBarSection) searchBarSection.classList.toggle('hidden', isSpecificCategory);
+                const catTabsEl = document.getElementById('category-tabs');
+                if (catTabsEl) catTabsEl.classList.toggle('hidden', isSpecificCategory);
+                if (tabsSection) tabsSection.classList.remove('hidden');
+            }
+
+            // Contadores y botones Anterior / Siguiente
+            document.getElementById('book-page-counter').textContent = `Pág. ${currentBookPage + 1} / ${total}`;
+            document.getElementById('book-page-title').textContent = page.title;
+            document.getElementById('book-bottom-indicator').textContent = `Página ${currentBookPage + 1} de ${total} • ${page.title}`;
+
+            const prevIdx = currentBookPage - 1;
+            const nextIdx = currentBookPage + 1;
+            document.getElementById('book-prev-top').disabled = prevIdx < 0;
+            document.getElementById('book-next-top').disabled = nextIdx >= total;
+            document.getElementById('book-prev-bottom').disabled = prevIdx < 0;
+            document.getElementById('book-next-bottom').disabled = nextIdx >= total;
+            document.getElementById('book-prev-label').textContent = prevIdx >= 0 ? `Anterior: ${BOOK_PAGES[prevIdx].short}` : 'Inicio';
+            document.getElementById('book-next-label').textContent = nextIdx < total ? `Siguiente: ${BOOK_PAGES[nextIdx].short}` : 'Fin del Catálogo';
+
+            // Pills de páginas en barra superior
+            const pillsEl = document.getElementById('book-page-pills');
+            if (pillsEl) {
+                pillsEl.innerHTML = BOOK_PAGES.map((bp, idx) => {
+                    const active = idx === currentBookPage;
+                    return `
+                        <button type="button" onclick="goToBookPage(${idx})" title="${esc(bp.title)}" class="px-2 py-1 rounded-lg font-mono text-[10px] font-bold transition ${active ? 'bg-fibex-mint text-fibex-navy shadow-[0_0_12px_rgba(38,254,191,0.45)]' : 'bg-white/5 hover:bg-white/15 text-slate-300'}">
+                            ${idx + 1}
+                        </button>
+                    `;
+                }).join('');
+            }
+        }
+
+        window.goToBookPage = (index) => {
+            const clamped = Math.max(0, Math.min(BOOK_PAGES.length - 1, index));
+            const direction = clamped === currentBookPage ? 0 : (clamped > currentBookPage ? 1 : -1);
+            currentBookPage = clamped;
+            const page = BOOK_PAGES[currentBookPage];
+            if (page.section === 'catalog' && page.category) {
+                currentCategory = page.category;
+            }
+            renderClassifiedCategories();
+            renderCategoryTabs();
+            renderAlliancePanel();
+            renderBookUI(direction);
+            renderPromotions();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.nextBookPage = () => {
+            if (currentBookPage < BOOK_PAGES.length - 1) goToBookPage(currentBookPage + 1);
+        };
+
+        window.prevBookPage = () => {
+            if (currentBookPage > 0) goToBookPage(currentBookPage - 1);
+        };
+
+        window.openCategoryInBook = (catName) => {
+            const idx = BOOK_PAGES.findIndex(p => p.category === catName);
+            if (idx !== -1) {
+                goToBookPage(idx);
+            } else {
+                setCategory(catName);
+                goToBookPage(9);
+            }
+        };
+
+        window.openQuickSearch = () => {
+            goToBookPage(9);
+            setTimeout(() => {
+                const input = document.getElementById('search-input');
+                if (input) input.focus();
+            }, 250);
+        };
+
+        window.handleSearchInput = () => {
+            if (currentBookPage !== 9) {
+                currentBookPage = 9;
+                currentCategory = 'Todos';
+                renderCategoryTabs();
+                renderAlliancePanel();
+                renderBookUI(0);
+            }
+            renderPromotions();
+        };
+
+        window.toggleNavDropdown = () => {
+            const dd = document.getElementById('nav-cat-dropdown');
+            if (dd) dd.classList.toggle('hidden');
+        };
+
+        window.toggleMobileNav = (force) => {
+            const mp = document.getElementById('mobile-nav-panel');
+            if (!mp) return;
+            if (typeof force === 'boolean') mp.classList.toggle('hidden', !force);
+            else mp.classList.toggle('hidden');
+        };
+
+        document.addEventListener('keydown', (e) => {
+            const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+            if (e.key === 'ArrowRight') nextBookPage();
+            else if (e.key === 'ArrowLeft') prevBookPage();
+        });
+
+        // ================= CLASIFICACIÓN POR CATEGORÍAS (HUB DINÁMICO) =================
+
+        function renderClassifiedCategories() {
+            const container = document.getElementById('classified-groups-container');
+            if (!container) return;
+            const plans = catalogData.plans || [];
+
+            container.innerHTML = CLASSIFIED_GROUPS.map(group => {
+                const cols = group.categories.length === 1
+                    ? 'grid-cols-1'
+                    : (group.categories.length === 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4');
+
+                return `
+                    <div class="glass-card rounded-3xl p-4 sm:p-5 border-white/15 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+                            <div>
+                                <h3 class="font-display font-bold text-sm sm:text-base text-white flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full" style="background:${group.accent}; box-shadow: 0 0 10px ${group.accent};"></span>
+                                    ${esc(group.title)}
+                                </h3>
+                                <p class="text-xs text-slate-400 mt-0.5">${esc(group.subtitle)}</p>
+                            </div>
+                        </div>
+
+                        <div class="grid ${cols} gap-3">
+                            ${group.categories.map(item => {
+                                const cat = CATEGORIES[item.name] || CATEGORIES['Conectados'];
+                                const catPlans = plans.filter(p => p.category === item.name);
+                                const prices = catPlans.map(p => parseFloat(String(p.price).replace(/[^\d.]/g, ''))).filter(n => !isNaN(n));
+                                const minPrice = prices.length ? Math.min(...prices) : null;
+                                const isActive = currentCategory === item.name;
+
+                                return `
+                                    <div class="rounded-2xl p-4 border transition flex flex-col justify-between gap-3 ${isActive ? 'bg-fibex-navy/95 shadow-lg' : 'bg-fibex-navy/70 hover:bg-fibex-navy/90 border-white/10'}"
+                                        style="${isActive ? `border-color:${cat.hex}; box-shadow: 0 0 22px ${cat.hex}33;` : ''}">
+                                        <div class="space-y-2">
+                                            <div class="flex items-center justify-between gap-2">
+                                                <span class="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0" style="color:${cat.hex}; border-color:${cat.hex}55; background:${cat.hex}18;">
+                                                    ${ICONS[cat.icon]}
+                                                </span>
+                                                <span class="px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold border" style="color:${cat.hex}; border-color:${cat.hex}44; background:${cat.hex}14;">
+                                                    ${catPlans.length} ${catPlans.length === 1 ? 'opción' : 'opciones'}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <h4 class="font-display font-bold text-sm sm:text-base text-white">${esc(item.name)}</h4>
+                                                <p class="text-xs text-slate-300/90 mt-1 leading-relaxed">${esc(item.desc)}</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                                            <span class="font-mono text-xs font-bold text-slate-200">
+                                                ${minPrice !== null ? `Desde <span style="color:${cat.hex};">$${minPrice}</span>` : 'Consultar'}
+                                            </span>
+                                            <button type="button" onclick="selectClassifiedCategory('${item.name}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${isActive ? 'text-fibex-navy' : 'bg-white/10 hover:bg-white/20 text-white'}"
+                                                style="${isActive ? `background:${cat.hex};` : ''}">
+                                                <span>Abrir página</span>
+                                                <span>→</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.selectClassifiedCategory = (cat) => {
+            openCategoryInBook(cat);
+        };
+
+        // ================= CATEGORÍAS Y TARJETAS =================
+        function renderCategoryTabs() {
+            const el = document.getElementById('category-tabs');
+            el.innerHTML = Object.keys(CATEGORIES).map(cat => {
+                const c = CATEGORIES[cat];
+                const active = currentCategory === cat;
+                return `
+                    <button onclick="setCategory('${cat}')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap border transition backdrop-blur-md ${active ? 'text-fibex-navy shadow-lg' : 'bg-fibex-deep/70 border-white/15 text-slate-300 hover:text-white hover:border-fibex-cyan/40'}"
+                        style="${active ? `background:${c.hex}; border-color:${c.hex}; box-shadow: 0 0 20px ${c.hex}55;` : ''}">
+                        <span style="${!active ? `color:${c.hex};` : ''}">${ICONS[c.icon]}</span>
+                        <span>${cat}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setCategory = (cat) => {
+            currentCategory = cat;
+            renderClassifiedCategories();
+            renderCategoryTabs();
+            renderAlliancePanel();
+            renderPromotions();
+        };
+
+        function renderAlliancePanel() {
+            const panel = document.getElementById('alliance-panel');
+            if (!panel) return;
+            const isAlliance = currentCategory === 'Ecosistema & Alianzas';
+            panel.classList.toggle('hidden', !isAlliance);
+        }
+
+        window.clearSearch = () => {
+            document.getElementById('search-input').value = '';
+            renderPromotions();
+        };
+
+        window.resetFilters = () => {
+            document.getElementById('search-input').value = '';
+            currentCategory = 'Todos';
+            goToBookPage(9);
+        };
+
+        function buildPlanWhatsAppURL(p, clientName = '', clientZone = '') {
+            return buildCorePlanWaUrl(catalogData, getActiveAdvisor(), p, clientName, clientZone);
+        }
+
+        function renderCardHTML(p) {
+            const cat = CATEGORIES[p.category] || CATEGORIES['Conectados'];
+            const isFree = /gratis|incluida|\$0/i.test(p.installCost || '');
+            const waUrl = buildPlanWhatsAppURL(p);
+            const cutout = isCutoutImage(p.image);
+
+            return `
+                <article class="glass-card hud-frame rounded-3xl overflow-hidden flex flex-col transition duration-300 hover:-translate-y-1.5 group">
+                    <div class="relative aspect-video w-full overflow-hidden stage-grid-bg" style="background:${cat.bg};">
+                        <div class="absolute inset-0 flex items-center justify-center opacity-20 scale-[2.6]" style="color:${cat.hex};">${ICONS[cat.icon]}</div>
+                        <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 w-48 h-24 rounded-full blur-2xl opacity-45 pointer-events-none" style="background:${cat.hex};"></div>
+                        ${p.image ? (
+                            cutout
+                                ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 w-full h-full object-contain pt-7 px-4 transition duration-500 group-hover:scale-105 drop-shadow-[0_12px_25px_rgba(0,0,0,0.7)]" onerror="this.style.display='none'">`
+                                : `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 w-full h-full object-cover transition duration-500 group-hover:scale-105" onerror="this.style.display='none'">`
+                        ) : ''}
+                        <div class="absolute inset-0 z-10 bg-gradient-to-t from-fibex-navy via-fibex-navy/20 to-transparent"></div>
+                        <div class="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fibex-navy/85 backdrop-blur-md text-[11px] font-bold border truncate max-w-[68%]" style="color:${cat.hex}; border-color:${cat.hex}66;">
+                                ${ICONS[cat.icon]} <span class="truncate">${esc(p.category)}</span>
+                            </span>
+                            ${p.badge ? `<span class="px-2.5 py-1 rounded-full bg-fibex-mint text-fibex-navy text-[10px] font-extrabold uppercase tracking-wider shadow-[0_0_12px_rgba(38,254,191,0.5)] shrink-0">${esc(p.badge)}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-white leading-snug">${esc(p.name)}</h3>
+                                    <p class="font-mono text-xs font-bold mt-0.5" style="color:${cat.hex};">${esc(p.speed)}</p>
+                                </div>
+                                <div class="text-right shrink-0">
+                                    ${p.oldPrice ? `<span class="block text-xs text-slate-400 line-through">$${esc(p.oldPrice)}</span>` : ''}
+                                    <span class="font-display text-2xl font-extrabold text-white">$${esc(p.price)}</span>
+                                    <span class="block text-[11px] text-slate-400">${esc(p.period)}</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-3.5 flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${isFree ? 'bg-fibex-mint/12 border-fibex-mint/40 text-fibex-mint' : 'bg-amber-500/15 border-amber-400/35 text-amber-300'}">
+                                <span class="inline-flex items-center gap-1.5 font-semibold">${ICONS.wrench} Instalación</span>
+                                <div>
+                                    ${p.oldInstallCost ? `<span class="text-slate-400 line-through mr-1.5">${esc(p.oldInstallCost)}</span>` : ''}
+                                    <span class="font-extrabold">${esc(p.installCost)}</span>
+                                </div>
+                            </div>
+
+                            <ul class="mt-3.5 space-y-1.5 text-xs text-slate-300">
+                                ${(p.benefits || []).slice(0, 3).map(b => `<li class="flex items-start gap-2"><span style="color:${cat.hex};">${ICONS.check}</span><span>${esc(b)}</span></li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="pt-1">
+                            <div class="flex gap-2">
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint hover:brightness-110 text-[#02120a] font-extrabold text-xs transition shadow-[0_6px_18px_rgba(38,254,191,0.22)]">
+                                    ${ICONS.wa} Solicitar
+                                </a>
+                                <button onclick="openDetailsModal('${p.id}')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-fibex-cyan/20 border border-white/10 hover:border-fibex-cyan/40 text-white font-semibold text-xs transition">
+                                    Ver detalles
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        window.renderPromotions = () => {
+            const container = document.getElementById('promotions-container');
+            const empty = document.getElementById('empty-state');
+            const counter = document.getElementById('results-counter');
+            const q = document.getElementById('search-input').value.trim().toLowerCase();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !q);
+
+            const list = (catalogData.plans || []).filter(p => {
+                const matchCat = currentCategory === 'Todos' || p.category === currentCategory;
+                const matchQ = !q || p.name.toLowerCase().includes(q) || p.speed.toLowerCase().includes(q) ||
+                    p.category.toLowerCase().includes(q) ||
+                    (p.installCost || '').toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            counter.textContent = `Mostrando ${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}`;
+            if (!list.length) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6';
+            container.innerHTML = list.map(p => renderCardHTML(p)).join('');
+        };
+
+        // ================= MODAL VER DETALLES =================
+        window.openDetailsModal = (id) => {
+            const p = catalogData.plans.find(x => x.id === id);
+            if (!p) return;
+            activeDetailsPromo = p;
+            const cat = CATEGORIES[p.category] || CATEGORIES['Conectados'];
+            const isFree = /gratis|incluida|\$0/i.test(p.installCost || '');
+            const cutout = isCutoutImage(p.image);
+
+            document.getElementById('details-banner').innerHTML = `
+                <div class="absolute inset-0" style="background:${cat.bg};"></div>
+                <div class="absolute -bottom-8 left-1/2 -translate-x-1/2 w-56 h-28 rounded-full blur-2xl opacity-50 pointer-events-none" style="background:${cat.hex};"></div>
+                ${p.image ? (
+                    cutout
+                        ? `<img src="${esc(p.image)}" class="relative z-10 w-full h-full object-contain pt-5 px-6 drop-shadow-[0_12px_25px_rgba(0,0,0,0.75)]" onerror="this.style.display='none'">`
+                        : `<img src="${esc(p.image)}" class="relative z-10 w-full h-full object-cover" onerror="this.style.display='none'">`
+                ) : ''}
+                <div class="absolute inset-0 z-10 bg-gradient-to-t from-fibex-navy via-fibex-navy/25 to-transparent"></div>
+                <button onclick="closeModal('details-modal')" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-fibex-navy/85 border border-white/20 text-white flex items-center justify-center hover:bg-fibex-mint hover:text-fibex-navy transition">✕</button>
+                <span class="absolute bottom-3 left-5 z-20 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fibex-navy/85 text-xs font-bold border" style="color:${cat.hex}; border-color:${cat.hex}66;">
+                    ${ICONS[cat.icon]} ${esc(p.category)}
+                </span>
+            `;
+            document.getElementById('details-title').textContent = p.name;
+            const sp = document.getElementById('details-speed');
+            sp.textContent = p.speed;
+            sp.style.color = cat.hex;
+            document.getElementById('details-old-price').textContent = p.oldPrice ? `$${p.oldPrice}` : '';
+            document.getElementById('details-price').textContent = `$${p.price}`;
+            document.getElementById('details-period').textContent = p.period;
+
+            const ib = document.getElementById('details-install-box');
+            ib.className = `flex items-center justify-between px-4 py-3 rounded-2xl border text-sm ${isFree ? 'bg-fibex-mint/12 border-fibex-mint/45 text-fibex-mint' : 'bg-amber-500/15 border-amber-400/40 text-amber-300'}`;
+            ib.innerHTML = `
+                <span class="inline-flex items-center gap-2 font-bold">${ICONS.wrench} Costo de Instalación</span>
+                <div>
+                    ${p.oldInstallCost ? `<span class="text-xs text-slate-400 line-through mr-2">${esc(p.oldInstallCost)}</span>` : ''}
+                    <span class="font-extrabold">${esc(p.installCost)}</span>
+                </div>
+            `;
+
+            document.getElementById('details-benefits').innerHTML = (p.benefits || []).map(b => `
+                <li class="flex items-start gap-2"><span style="color:${cat.hex};">${ICONS.check}</span><span>${esc(b)}</span></li>
+            `).join('');
+
+            document.getElementById('client-name-input').value = '';
+            document.getElementById('client-zone-input').value = '';
+            openModal('details-modal');
+        };
+
+        window.sendWhatsAppFromDetails = () => {
+            if (!activeDetailsPromo) return;
+            const n = document.getElementById('client-name-input').value.trim();
+            const z = document.getElementById('client-zone-input').value.trim();
+            window.open(buildPlanWhatsAppURL(activeDetailsPromo, n, z), '_blank', 'noopener,noreferrer');
+        };
+
+        // ================= ACCESO MATRIZ Y PIN =================
+        window.handleMatrixAccessClick = () => {
+            if (isReadOnlyCopy()) return;
+            if (isMatrixUnlocked) {
+                openMatrixDrawer();
+            } else {
+                document.getElementById('pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                openModal('pin-modal');
+                setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            }
+        };
+
+        window.verifyMatrixPin = (e) => {
+            e.preventDefault();
+            const entered = document.getElementById('pin-input').value.trim();
+            const validPin = (catalogData.config && catalogData.config.pin) || '2026';
+            if (entered === validPin) {
+                isMatrixUnlocked = true;
+                closeModal('pin-modal');
+                updateModeUI();
+                openMatrixDrawer();
+                showToast('Acceso Matriz desbloqueado');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        };
+
+        function openMatrixDrawer() {
+            if (isReadOnlyCopy() || !isMatrixUnlocked) return;
+            renderMatrixLists();
+            fillConfigForm();
+            document.getElementById('drawer-overlay').classList.remove('hidden');
+            document.getElementById('matrix-drawer').classList.remove('translate-x-full');
+        }
+
+        window.closeMatrixDrawer = () => {
+            document.getElementById('drawer-overlay').classList.add('hidden');
+            document.getElementById('matrix-drawer').classList.add('translate-x-full');
+        };
+
+        window.switchMatrixTab = (tab) => {
+            ['plans', 'carousel', 'advisors', 'config'].forEach(t => {
+                document.getElementById(`mtab-${t}`).classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`mtab-btn-${t}`);
+                btn.className = t === tab
+                    ? 'py-2 px-1 rounded-xl text-[11px] font-bold bg-fibex-mint/20 text-fibex-mint border border-fibex-mint/40 transition'
+                    : 'py-2 px-1 rounded-xl text-[11px] font-bold text-slate-400 hover:text-white border border-transparent transition';
+            });
+        };
+
+        function renderMatrixLists() {
+            document.getElementById('matrix-plans-list').innerHTML = (catalogData.plans || []).map(p => `
+                <div class="p-3 rounded-2xl bg-fibex-navy/80 border border-white/10 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${esc(p.name)}</p>
+                        <p class="text-[11px] text-slate-400">$${esc(p.price)} • Inst: ${esc(p.installCost)}</p>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="openPromoModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white">Editar</button>
+                        <button onclick="deletePlan('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-[11px] font-bold text-red-300">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('matrix-carousel-list').innerHTML = (catalogData.carousel || []).map(s => `
+                <div class="p-3 rounded-2xl bg-fibex-navy/80 border border-white/10 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-white truncate">${esc(s.title)}</p>
+                        <p class="text-[11px] ${s.active ? 'text-fibex-mint' : 'text-slate-500'}">${s.active ? 'Activa' : 'Pausada'} • Inst: ${esc(s.installCost)}</p>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="toggleSlide('${s.id}')" class="px-2 py-1.5 rounded-lg bg-white/10 text-[11px] font-bold text-white">${s.active ? 'Pausar' : 'Activar'}</button>
+                        <button onclick="openSlideModal('${s.id}')" class="px-2 py-1.5 rounded-lg bg-white/10 text-[11px] font-bold text-white">Editar</button>
+                        <button onclick="deleteSlide('${s.id}')" class="px-2 py-1.5 rounded-lg bg-red-500/20 text-[11px] font-bold text-red-300">✕</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('matrix-advisors-list').innerHTML = (catalogData.advisors || []).map(a => {
+                const mobileLink = getMobileCatalogUrl(a.id);
+                const webLink = getWebCatalogUrl(a.id);
+                return `
+                    <div class="p-4 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/25 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-extrabold text-white">${esc(a.name)}</p>
+                                <p class="text-[11px] text-fibex-mint font-semibold">${esc(a.zone)} • ${esc(a.code)}</p>
+                                <p class="text-[11px] text-slate-400 font-mono">WhatsApp: +${esc(a.phone)}</p>
+                            </div>
+                            <div class="flex gap-1">
+                                <button onclick="openAdvisorModal('${a.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-[11px] text-white font-semibold">Editar</button>
+                                <button onclick="deleteAdvisor('${a.id}')" class="px-2 py-1 rounded-lg bg-red-500/20 text-[11px] text-red-300 font-semibold">✕</button>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-xl bg-fibex-deep/90 border border-fibex-cyan/20 space-y-1">
+                            <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-fibex-cyan">Enlace Celular Portátil (QR):</span>
+                            <a href="${esc(mobileLink)}" target="_blank" rel="noopener noreferrer" class="block text-[11px] font-mono text-fibex-mint hover:underline break-all">${esc(mobileLink)}</a>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button onclick="openAdvisorQRModal('${a.id}')" class="py-2 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-[11px] font-extrabold">Ver / PNG QR</button>
+                            <a href="${esc(mobileLink)}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-fibex-cyan/20 hover:bg-fibex-cyan/30 border border-fibex-cyan/40 text-fibex-cyan text-[11px] font-bold text-center">Abrir Celular Portátil</a>
+                            <button onclick="copyText('${esc(mobileLink)}', 'Enlace portátil de ${esc(a.name)} copiado')" class="py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[11px] font-bold">Copiar Link</button>
+                            <a href="${esc(webLink)}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl bg-white/10 hover:bg-fibex-mint/20 border border-white/15 text-slate-200 text-[11px] font-bold text-center">Abrir Vista Web</a>
+                        </div>
+                        <button onclick="simulateAdvisor('${a.id}')" class="w-full py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-300 text-[11px] font-bold">Previsualizar Asesor en Vista Web</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ================= SIMULACIÓN DE ASESOR (VISTA WEB) =================
+        window.simulateAdvisor = (id) => {
+            simulatedAdvisorId = id;
+            closeMatrixDrawer();
+            renderAll();
+            showToast('Previsualizando copia de asesor en Vista Web');
+        };
+
+        window.exitAdvisorSimulation = () => {
+            simulatedAdvisorId = null;
+            renderAll();
+            openMatrixDrawer();
+            showToast('De vuelta en Modo Matriz');
+        };
+
+        // ================= GENERADOR QR Y TARJETA PNG =================
+        window.openCurrentQRModal = () => {
+            const adv = getActiveAdvisor();
+            if (adv) {
+                openAdvisorQRModal(adv.id);
+            } else {
+                openQRModalUI(
+                    'FIBEX TELECOM',
+                    'Catálogo Digital • Celular Portátil',
+                    `WhatsApp Central: +${getEffectivePhone()}`,
+                    getMobileCatalogUrl(null)
+                );
+            }
+        };
+
+        window.openAdvisorQRModal = (id) => {
+            const adv = (catalogData.advisors || []).find(a => a.id === id);
+            if (!adv) return;
+            const url = getMobileCatalogUrl(adv.id);
+            openQRModalUI(
+                adv.name,
+                `Asesor Autorizado • ${adv.zone}`,
+                `WhatsApp: +${adv.phone} • Cód: ${adv.code}`,
+                url
+            );
+        };
+
+        function openQRModalUI(title, subtitle, phoneText, url) {
+            activeQRContext = { title, subtitle, phoneText, url };
+            document.getElementById('qr-modal-title').textContent = title;
+            document.getElementById('qr-modal-subtitle').textContent = subtitle;
+            document.getElementById('qr-modal-phone').textContent = phoneText;
+            const urlPreview = document.getElementById('qr-modal-url-preview');
+            if (urlPreview) urlPreview.textContent = url;
+            const openLink = document.getElementById('qr-modal-open-link');
+            if (openLink) openLink.href = url;
+
+            const qrBox = document.getElementById('qr-code-render');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, {
+                text: url,
+                width: 210,
+                height: 210,
+                colorDark: '#000C56',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            openModal('qr-modal');
+        }
+
+        window.copyCurrentQRLink = () => {
+            copyText(activeQRContext.url, 'Enlace QR portátil copiado al portapapeles');
+        };
+
+        window.downloadQRCardPNG = () => {
+            generateQRCardPNG(activeQRContext, document.getElementById('qr-code-render'), showToast);
+        };
+
+        // ================= CRUD ASESORES =================
+        window.openAdvisorModal = (id = null) => {
+            if (isReadOnlyCopy()) return;
+            document.getElementById('adv-id').value = '';
+            document.getElementById('adv-name').value = '';
+            document.getElementById('adv-phone').value = '';
+            document.getElementById('adv-zone').value = '';
+            document.getElementById('adv-code').value = '';
+            if (id) {
+                const a = catalogData.advisors.find(x => x.id === id);
+                if (a) {
+                    document.getElementById('advisor-modal-title').textContent = 'Editar Asesor';
+                    document.getElementById('adv-id').value = a.id;
+                    document.getElementById('adv-name').value = a.name;
+                    document.getElementById('adv-phone').value = a.phone;
+                    document.getElementById('adv-zone').value = a.zone;
+                    document.getElementById('adv-code').value = a.code;
+                }
+            } else {
+                document.getElementById('advisor-modal-title').textContent = 'Nuevo Asesor Comercial';
+            }
+            openModal('advisor-modal');
+        };
+
+        window.saveAdvisor = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('adv-id').value;
+            const advObj = {
+                id: id || 'adv-' + Date.now().toString(36),
+                name: document.getElementById('adv-name').value.trim(),
+                phone: document.getElementById('adv-phone').value.replace(/\D/g, ''),
+                zone: document.getElementById('adv-zone').value.trim(),
+                code: document.getElementById('adv-code').value.trim().toUpperCase()
+            };
+            if (!Array.isArray(catalogData.advisors)) catalogData.advisors = [];
+            if (id) {
+                const i = catalogData.advisors.findIndex(x => x.id === id);
+                if (i !== -1) catalogData.advisors[i] = advObj;
+            } else {
+                catalogData.advisors.unshift(advObj);
+            }
+            closeModal('advisor-modal');
+            await persistCatalogToCloud('Asesor guardado y QR generado');
+            openAdvisorQRModal(advObj.id);
+        };
+
+        window.deleteAdvisor = (id) => {
+            openConfirmModal('Eliminar Asesor', '¿Seguro que deseas eliminar este asesor?', async () => {
+                catalogData.advisors = catalogData.advisors.filter(x => x.id !== id);
+                await persistCatalogToCloud('Asesor eliminado');
+            });
+        };
+
+        // ================= CRUD PLANES =================
+        window.openPromoModal = (id = null) => {
+            if (isReadOnlyCopy()) return;
+            document.getElementById('promo-form').reset();
+            document.getElementById('promo-id').value = '';
+            if (id) {
+                const p = catalogData.plans.find(x => x.id === id);
+                if (p) {
+                    document.getElementById('promo-modal-title').textContent = 'Editar Plan';
+                    document.getElementById('promo-id').value = p.id;
+                    document.getElementById('promo-name').value = p.name;
+                    document.getElementById('promo-category').value = p.category;
+                    document.getElementById('promo-speed').value = p.speed;
+                    document.getElementById('promo-price').value = p.price;
+                    document.getElementById('promo-old-price').value = p.oldPrice || '';
+                    document.getElementById('promo-period').value = p.period;
+                    document.getElementById('promo-install-cost').value = p.installCost;
+                    document.getElementById('promo-old-install-cost').value = p.oldInstallCost || '';
+                    document.getElementById('promo-badge').value = p.badge || '';
+                    document.getElementById('promo-image').value = p.image || '';
+                    document.getElementById('promo-benefits').value = (p.benefits || []).join('\n');
+                }
+            } else {
+                document.getElementById('promo-modal-title').textContent = 'Nuevo Plan / Producto';
+                document.getElementById('promo-period').value = '/mes';
+                document.getElementById('promo-install-cost').value = '$15 Promo';
+            }
+            openModal('promo-modal');
+        };
+
+        window.savePromotion = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('promo-id').value;
+            const obj = {
+                id: id || 'p-' + Date.now(),
+                name: document.getElementById('promo-name').value.trim(),
+                category: document.getElementById('promo-category').value,
+                speed: document.getElementById('promo-speed').value.trim(),
+                price: document.getElementById('promo-price').value.trim(),
+                oldPrice: document.getElementById('promo-old-price').value.trim(),
+                period: document.getElementById('promo-period').value.trim(),
+                installCost: document.getElementById('promo-install-cost').value.trim(),
+                oldInstallCost: document.getElementById('promo-old-install-cost').value.trim(),
+                badge: document.getElementById('promo-badge').value.trim(),
+                image: document.getElementById('promo-image').value.trim(),
+                benefits: document.getElementById('promo-benefits').value.split('\n').map(x => x.trim()).filter(Boolean)
+            };
+            if (id) {
+                const i = catalogData.plans.findIndex(x => x.id === id);
+                if (i !== -1) catalogData.plans[i] = obj;
+            } else {
+                catalogData.plans.unshift(obj);
+            }
+            closeModal('promo-modal');
+            await persistCatalogToCloud('Plan actualizado en todas las copias');
+        };
+
+        window.deletePlan = (id) => {
+            openConfirmModal('Eliminar Plan', '¿Eliminar este plan del catálogo matriz y de todas las copias?', async () => {
+                catalogData.plans = catalogData.plans.filter(x => x.id !== id);
+                await persistCatalogToCloud('Plan eliminado');
+            });
+        };
+
+        // ================= CRUD CARRUSEL =================
+        window.openSlideModal = (id = null) => {
+            if (isReadOnlyCopy()) return;
+            document.getElementById('slide-form').reset();
+            document.getElementById('slide-id').value = '';
+            if (id) {
+                const s = catalogData.carousel.find(x => x.id === id);
+                if (s) {
+                    document.getElementById('slide-modal-title').textContent = 'Editar Slide';
+                    document.getElementById('slide-id').value = s.id;
+                    document.getElementById('slide-title').value = s.title;
+                    document.getElementById('slide-desc').value = s.desc;
+                    document.getElementById('slide-price').value = s.price;
+                    document.getElementById('slide-install').value = s.installCost;
+                    document.getElementById('slide-old-install').value = s.oldInstallCost || '';
+                    document.getElementById('slide-image').value = s.image || '';
+                    document.getElementById('slide-active').checked = !!s.active;
+                }
+            } else {
+                document.getElementById('slide-modal-title').textContent = 'Nueva Promoción Carrusel';
+                document.getElementById('slide-active').checked = true;
+            }
+            openModal('slide-modal');
+        };
+
+        window.saveSlide = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('slide-id').value;
+            const obj = {
+                id: id || 'sl-' + Date.now(),
+                tag: 'PROMO ACTIVA',
+                title: document.getElementById('slide-title').value.trim(),
+                desc: document.getElementById('slide-desc').value.trim(),
+                price: document.getElementById('slide-price').value.trim(),
+                installCost: document.getElementById('slide-install').value.trim(),
+                oldInstallCost: document.getElementById('slide-old-install').value.trim(),
+                image: document.getElementById('slide-image').value.trim(),
+                active: document.getElementById('slide-active').checked
+            };
+            if (id) {
+                const i = catalogData.carousel.findIndex(x => x.id === id);
+                if (i !== -1) catalogData.carousel[i] = obj;
+            } else {
+                catalogData.carousel.unshift(obj);
+            }
+            closeModal('slide-modal');
+            await persistCatalogToCloud('Carrusel actualizado en tiempo real');
+        };
+
+        window.toggleSlide = async (id) => {
+            const s = catalogData.carousel.find(x => x.id === id);
+            if (!s) return;
+            s.active = !s.active;
+            await persistCatalogToCloud(s.active ? 'Slide activado' : 'Slide pausado');
+        };
+
+        window.deleteSlide = (id) => {
+            openConfirmModal('Eliminar Slide', '¿Eliminar esta promoción del carrusel?', async () => {
+                catalogData.carousel = catalogData.carousel.filter(x => x.id !== id);
+                await persistCatalogToCloud('Slide eliminado');
+            });
+        };
+
+        // ================= CONFIGURACIÓN MATRIZ & JSON =================
+        function fillConfigForm() {
+            document.getElementById('cfg-company').value = catalogData.config.companyName || '';
+            document.getElementById('cfg-phone').value = catalogData.config.centralPhone || '';
+            document.getElementById('cfg-pin').value = catalogData.config.pin || '2026';
+        }
+
+        window.saveMatrixConfig = async () => {
+            catalogData.config.companyName = document.getElementById('cfg-company').value.trim() || 'Fibex Telecom Oficial';
+            catalogData.config.centralPhone = document.getElementById('cfg-phone').value.replace(/\D/g, '') || '584120000000';
+            catalogData.config.pin = document.getElementById('cfg-pin').value.trim() || '2026';
+            await persistCatalogToCloud('Configuración Matriz guardada');
+        };
+
+        window.exportConfigJSON = () => {
+            const blob = new Blob([JSON.stringify(catalogData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'matriz-fibex-telecom.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON exportado');
+        };
+
+        window.importConfigJSON = (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.plans)) {
+                        catalogData = parsed;
+                        await persistCatalogToCloud('Catálogo importado y sincronizado');
+                    } else {
+                        showToast('Archivo JSON inválido');
+                    }
+                } catch {
+                    showToast('Error al leer el archivo');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        };
+
+        window.openResetConfirm = () => {
+            openConfirmModal('Restaurar Matriz', 'Se restaurarán todos los planes, slides y asesores predeterminados. ¿Continuar?', async () => {
+                catalogData = cloneDefaultCatalog();
+                await persistCatalogToCloud('Catálogo restaurado');
+            });
+        };
+
+        // ================= UTILIDADES =================
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        function openConfirmModal(title, msg, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = msg;
+            document.getElementById('confirm-action-btn').onclick = () => {
+                closeModal('confirm-modal');
+                onOk();
+            };
+            openModal('confirm-modal');
+        }
+
+        window.copyText = (text, msg) => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg || 'Copiado');
+            } catch {
+                showToast('No se pudo copiar');
+            }
+            document.body.removeChild(ta);
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex');
+            }, 2800);
+        }
+
+        // Eventos táctiles y hover del carrusel
+        const cw = document.getElementById('carousel-wrapper');
+        cw.addEventListener('mouseenter', () => clearInterval(carouselTimer));
+        cw.addEventListener('mouseleave', startCarouselAuto);
+        cw.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; clearInterval(carouselTimer); }, { passive: true });
+        cw.addEventListener('touchend', e => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 45) window.moveCarousel(diff < 0 ? 1 : -1);
+            else startCarouselAuto();
+        }, { passive: true });
+
+        // Sincronización local multi-pestaña (entre Vista Web y Vista Celular Portátil)
+        window.addEventListener('storage', (e) => {
+            if (e.key === LOCAL_STORAGE_KEY && !db) {
+                catalogData = loadLocalCatalog();
+                renderAll();
+            }
+        });
+
+        // PWA Service Worker + Prompt de Instalación
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const nativeBtn = document.getElementById('native-install-trigger');
+            if (nativeBtn) nativeBtn.classList.remove('hidden');
+        });
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        // Arranque Vista Web
+        if (detectAdvisorParam()) {
+            initFirebase();
+        }
+    </script>
+</body>
+</html>

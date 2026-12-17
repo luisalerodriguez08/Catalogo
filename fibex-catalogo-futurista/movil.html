@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <title>Fibex Portátil | App Celular Oficial</title>
+    <meta name="theme-color" content="#02081A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta id="apple-app-title" name="apple-mobile-web-app-title" content="Fibex Catálogo">
+    <link rel="icon" type="image/png" href="./assets/fibex-app-icon.png">
+    <link rel="apple-touch-icon" href="./assets/fibex-app-icon.png">
+    <link id="app-manifest-link" rel="manifest" href="./manifest.webmanifest">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        fibex: {
+                            navy: '#02081A',
+                            brand: '#000C56',
+                            deep: '#071436',
+                            blue: '#0052CC',
+                            electric: '#007BFF',
+                            cyan: '#00D4FF',
+                            mint: '#26FEBF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            background-color: #020616;
+            background-image:
+                radial-gradient(ellipse 90% 45% at 50% -10%, rgba(0, 123, 255, 0.28), transparent 70%),
+                radial-gradient(circle at 85% 85%, rgba(0, 12, 86, 0.85), #020616 70%);
+            background-attachment: fixed;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cyber-grid {
+            background-image:
+                linear-gradient(to right, rgba(0, 212, 255, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(38, 254, 191, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .glass-card {
+            background: linear-gradient(155deg, rgba(7, 20, 54, 0.82) 0%, rgba(2, 8, 26, 0.92) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(0, 212, 255, 0.22);
+            box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+        }
+        .neon-text-mint {
+            background: linear-gradient(90deg, #FFFFFF 0%, #00D4FF 55%, #26FEBF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stage-grid-bg {
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(0, 212, 255, 0.22), transparent 65%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 100% 100%, 20px 20px, 20px 20px;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+        }
+        @keyframes slideInMobile {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .mobile-tab-enter {
+            animation: slideInMobile 0.26s ease-out;
+        }
+        /* Marco portátil en pantallas de escritorio, pantalla completa en móviles */
+        @media (min-width: 640px) {
+            .handheld-shell {
+                max-width: 430px;
+                min-height: calc(100vh - 2rem);
+                margin: 1rem auto;
+                border-radius: 2.25rem;
+                border: 2px solid rgba(38, 254, 191, 0.35);
+                box-shadow: 0 32px 95px rgba(0, 0, 0, 0.85), 0 0 48px rgba(0, 212, 255, 0.16);
+                overflow: hidden;
+                background: rgba(2, 8, 26, 0.72);
+            }
+            #mobile-dock {
+                max-width: 426px;
+                left: 50%;
+                transform: translateX(-50%);
+                bottom: 1rem;
+                border-radius: 0 0 2.1rem 2.1rem;
+            }
+        }
+        @media all and (display-mode: standalone) {
+            .handheld-shell {
+                max-width: 100% !important;
+                margin: 0 !important;
+                border-radius: 0 !important;
+                border: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-[100dvh] antialiased selection:bg-fibex-mint selection:text-fibex-navy">
+
+    <!-- Fondo Futurista -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div class="absolute inset-0 cyber-grid opacity-70"></div>
+        <div class="absolute -top-32 -left-24 w-80 h-80 rounded-full bg-fibex-electric/20 blur-[110px]"></div>
+        <div class="absolute bottom-10 -right-24 w-80 h-80 rounded-full bg-fibex-mint/15 blur-[120px]"></div>
+    </div>
+
+    <!-- Carcasa Portátil / App Celular -->
+    <div class="handheld-shell relative flex flex-col min-h-[100dvh]">
+
+        <!-- Barra Superior de Asesor Autorizado (visible cuando se abre con ?asesor= o QR) -->
+        <div id="advisor-copy-bar" class="hidden bg-gradient-to-r from-fibex-brand via-fibex-blue to-fibex-cyan/90 text-white border-b border-fibex-mint/45 px-3.5 py-2">
+            <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <p class="text-xs font-extrabold truncate flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-fibex-mint animate-pulse shrink-0"></span>
+                        <span id="advisor-bar-name">Asesor Autorizado</span>
+                    </p>
+                    <p id="advisor-bar-zone" class="text-[10px] font-mono text-fibex-mint truncate">Zona • Código</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-fibex-navy/75 border border-fibex-mint/40 text-[9px] font-bold uppercase tracking-wider text-fibex-mint shrink-0">
+                    Asesor Oficial
+                </span>
+            </div>
+        </div>
+
+        <!-- App Bar Sticky Celular Portátil -->
+        <header class="sticky top-0 z-30 bg-[#02081A]/90 backdrop-blur-xl border-b border-fibex-cyan/25 px-3.5 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Marca -->
+                <button type="button" onclick="switchMobileTab(0)" class="flex items-center gap-2 min-w-0 text-left">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-fibex-brand to-fibex-navy border border-fibex-mint/40 flex items-center justify-center shrink-0 shadow-[0_0_16px_rgba(38,254,191,0.2)]">
+                        <svg class="w-5 h-5 text-fibex-mint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-display font-bold text-sm text-white tracking-tight">FIBEX <span class="neon-text-mint">MÓVIL</span></span>
+                            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-fibex-mint animate-pulse shrink-0" title="Estado de sincronización"></span>
+                        </div>
+                        <p id="header-subtitle" class="text-[10px] text-slate-300/85 truncate max-w-[165px]">Corporación Fibex Telecom</p>
+                    </div>
+                </button>
+
+                <!-- Acciones Rápidas -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="handleInstallAppClick()" title="Guardar e Instalar en Celular" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-fibex-mint/15 hover:bg-fibex-mint/25 border border-fibex-mint/45 text-fibex-mint text-[11px] font-extrabold transition">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Instalar</span>
+                    </button>
+                    <button type="button" onclick="openCurrentQRModal()" title="Compartir QR" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-fibex-cyan/20 border border-white/15 text-fibex-cyan flex items-center justify-center transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14h1v3h-1zM14 20h7v1h-7z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Indicador de pestaña portátil -->
+            <div class="mt-2 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span id="mobile-screen-label" class="text-fibex-cyan font-bold uppercase tracking-wider">Inicio • Catálogo Portátil</span>
+                <span id="sync-label" class="text-slate-400">Sincronizado</span>
+            </div>
+        </header>
+
+        <!-- Contenido Principal Scrolleable (Padding inferior para App Dock) -->
+        <main id="mobile-stage" class="flex-1 px-3.5 pt-4 pb-28 space-y-5">
+
+            <!-- VISTA 0: PORTADA PORTÁTIL -->
+            <section id="mtab-home" class="space-y-4 mobile-tab-enter">
+                <!-- Hero Bienvenida Compacto -->
+                <div class="glass-card rounded-3xl p-4 border-fibex-cyan/35 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fibex-mint/10 border border-fibex-mint/40 text-fibex-mint font-mono text-[10px] font-bold uppercase">
+                            <span class="w-1.5 h-1.5 rounded-full bg-fibex-mint animate-pulse"></span>
+                            100% Fibra FTTH
+                        </span>
+                        <span id="cover-advisor-pill" class="hidden px-2.5 py-0.5 rounded-full bg-fibex-cyan/15 border border-fibex-cyan/40 text-fibex-cyan font-mono text-[10px] font-bold"></span>
+                    </div>
+
+                    <h1 id="welcome-title" class="font-display text-2xl font-extrabold text-white leading-tight">
+                        ¡Bienvenido a <span class="neon-text-mint">Fibex Telecom</span>!
+                    </h1>
+
+                    <p id="welcome-subtitle" class="text-xs text-slate-300 leading-relaxed">
+                        Internet 100% fibra óptica ilimitada, baja latencia simétrica, entretenimiento Fibex Play y soluciones inteligentes en tu celular.
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <button type="button" onclick="switchMobileTab(1)" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy font-extrabold text-xs shadow-[0_6px_18px_rgba(38,254,191,0.28)]">
+                            Ver Promos →
+                        </button>
+                        <button type="button" onclick="openMobileCategory('Todos')" class="py-2.5 px-3 rounded-xl bg-white/10 border border-fibex-cyan/35 text-white font-bold text-xs">
+                            Ver Planes (21)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ficha Oficial Fibex Compacta -->
+                <div class="glass-card rounded-2xl p-3.5 border-white/15 space-y-2 text-[11px]">
+                    <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                        <img src="https://fibextelecom.com/wp-content/uploads/2023/09/Fibex-logo-white.png" alt="Fibex Telecom" class="h-5 w-auto object-contain" onerror="this.style.display='none'">
+                        <span id="cover-company-name" class="font-mono text-[10px] font-bold text-fibex-mint">Corporación Fibex Telecom, C.A.</span>
+                    </div>
+                    <p class="text-slate-300"><strong class="text-fibex-cyan">Sede Central:</strong> Torre Fibex, Av. Monseñor Adams, Urb. El Viñedo, Valencia, Edo. Carabobo.</p>
+                    <p class="text-slate-300"><strong class="text-fibex-cyan">Cobertura:</strong> Distrito Capital, Miranda, Aragua, Carabobo, Anzoátegui, Lara, La Guaira y Barinas.</p>
+                    <p id="cover-contact-info" class="font-mono text-[10px] text-slate-300">+58 (412) 020-2020 • Asistente Virtual Sofía</p>
+                    <div class="flex items-center justify-between pt-1">
+                        <a id="cover-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-[#4ade80] font-bold hover:underline">
+                            <span>Escribir por WhatsApp →</span>
+                        </a>
+                        <button type="button" onclick="openCurrentQRModal()" class="text-fibex-cyan font-bold hover:underline">Mi QR →</button>
+                    </div>
+                </div>
+
+                <!-- 4 Pilares 2x2 -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="glass-card rounded-2xl p-3 border-white/10">
+                        <p class="font-display font-bold text-xs text-fibex-mint">100% Fibra FTTH</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Datos ilimitados simétricos</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 border-white/10">
+                        <p class="font-display font-bold text-xs text-fibex-cyan">Oficina Móvil</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Pagos y autogestión</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 border-white/10">
+                        <p class="font-display font-bold text-xs text-sky-300">Garantía Oficial</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Instalación certificada</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 border-white/10">
+                        <p class="font-display font-bold text-xs text-indigo-300">Soporte 24/7</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Atención personalizada</p>
+                    </div>
+                </div>
+
+                <!-- Accesos Directos de Categorías -->
+                <div class="glass-card rounded-3xl p-4 border-white/15 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-bold text-sm text-white">Categorías Rápidas</h2>
+                        <button type="button" onclick="switchMobileTab(1)" class="text-[11px] font-bold text-fibex-mint">Ver índice →</button>
+                    </div>
+                    <div id="mobile-circular-grid" class="grid grid-cols-4 gap-2"></div>
+                </div>
+            </section>
+
+            <!-- VISTA 1: OFERTAS + ÍNDICE CLASIFICADO -->
+            <section id="mtab-offers" class="hidden space-y-4 mobile-tab-enter">
+                <!-- Carrusel Compacto Portátil -->
+                <div id="carousel-section">
+                    <div id="carousel-wrapper" class="relative rounded-3xl overflow-hidden border border-fibex-cyan/35 bg-fibex-deep/90 shadow-xl">
+                        <div id="carousel-track" class="carousel-track"></div>
+                        <button onclick="moveCarousel(-1)" aria-label="Anterior" class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-fibex-navy/85 border border-fibex-cyan/40 text-white flex items-center justify-center">←</button>
+                        <button onclick="moveCarousel(1)" aria-label="Siguiente" class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-fibex-navy/85 border border-fibex-cyan/40 text-white flex items-center justify-center">→</button>
+                        <div id="carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Índice Clasificado en 1 Columna -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-display font-extrabold text-base text-white">Explorar por Categoría</h2>
+                        <button type="button" onclick="openMobileCategory('Todos')" class="text-xs font-bold text-fibex-mint">Ver Todos</button>
+                    </div>
+                    <div id="classified-groups-container" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- VISTA 2: CATÁLOGO Y BUSCADOR -->
+            <section id="mtab-catalog" class="hidden space-y-3.5 mobile-tab-enter">
+                <!-- Buscador Portátil -->
+                <div class="relative">
+                    <svg class="w-4 h-4 text-fibex-mint absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="search-input" oninput="renderPromotions()" placeholder="Buscar plan, velocidad o instalación..."
+                        class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-fibex-deep/85 border border-fibex-cyan/30 focus:border-fibex-mint focus:outline-none text-xs text-white placeholder-slate-400">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
+                </div>
+
+                <!-- Pills de Categorías Deslizables -->
+                <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+                <div class="flex items-center justify-between text-[11px] font-mono">
+                    <span class="text-fibex-mint font-bold uppercase">Catálogo Fibex</span>
+                    <span id="results-counter" class="text-slate-400">0 resultados</span>
+                </div>
+
+                <!-- Tarjetas en 1 Columna Móvil -->
+                <div id="promotions-container" class="grid grid-cols-1 gap-4"></div>
+
+                <div id="empty-state" class="hidden glass-card rounded-3xl p-8 text-center">
+                    <p class="font-display font-bold text-white text-sm mb-1">Sin coincidencias</p>
+                    <p class="text-xs text-slate-400 mb-3">Prueba otro término o categoría.</p>
+                    <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-fibex-mint text-fibex-navy text-xs font-extrabold">Ver todo</button>
+                </div>
+            </section>
+
+            <!-- VISTA 3: ECOSISTEMA, ALIANZAS Y PDF SMARTBUY / NIU -->
+            <section id="mtab-alliances" class="hidden space-y-4 mobile-tab-enter">
+                <div class="glass-card rounded-3xl p-4 border-indigo-400/40 space-y-3">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-mono text-[10px] font-bold uppercase">
+                        Catálogo Anexo • SmartBuy / Niu Protector
+                    </span>
+                    <h2 class="font-display font-extrabold text-lg text-white leading-snug">Beneficios, Credix y Seguridad Inteligente</h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">Financiamiento Credix, Club Fibex + Seguros y cámaras/alarmas Niu Protector integradas en Fibex.</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="openModal('pdf-catalog-modal')" class="py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy font-extrabold text-xs">
+                            Ver PDF Anexo
+                        </button>
+                        <a href="./assets/catalogo-smartbuy-niu.pdf" download="Catalogo-SmartBuy-Niu-Protector.pdf" class="py-2.5 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-xs text-center">
+                            Descargar PDF
+                        </a>
+                    </div>
+                </div>
+
+                <div id="alliances-mobile-list" class="grid grid-cols-1 gap-4"></div>
+            </section>
+
+        </main>
+
+        <!-- Barra Inferior Fija App Celular Portátil -->
+        <nav id="mobile-dock" aria-label="Navegación Celular Portátil" class="fixed bottom-0 inset-x-0 z-40 bg-[#030A1F]/95 backdrop-blur-2xl border-t border-fibex-mint/30 px-2 py-2 flex items-center justify-around shadow-[0_-10px_30px_rgba(0,0,0,0.8)]">
+            <button type="button" data-mtab="0" onclick="switchMobileTab(0)" class="mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-fibex-mint text-[10px] font-bold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <span>Inicio</span>
+            </button>
+            <button type="button" data-mtab="1" onclick="switchMobileTab(1)" class="mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 text-[10px] font-bold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/></svg>
+                <span>Ofertas</span>
+            </button>
+            <button type="button" data-mtab="2" onclick="switchMobileTab(2)" class="mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 text-[10px] font-bold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Planes</span>
+            </button>
+            <button type="button" data-mtab="3" onclick="switchMobileTab(3)" class="mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 text-[10px] font-bold">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Alianzas</span>
+            </button>
+            <a id="dock-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint text-[#02120a] text-[10px] font-extrabold shadow-[0_0_16px_rgba(38,254,191,0.35)]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                <span>WhatsApp</span>
+            </a>
+        </nav>
+
+    </div>
+
+    <!-- ================= MODAL: VER DETALLES DE PLAN ================= -->
+    <div id="details-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
+        <div class="glass-card rounded-t-3xl sm:rounded-3xl w-full max-w-md overflow-hidden border border-fibex-cyan/35 my-auto">
+            <div id="details-banner" class="relative h-44 overflow-hidden"></div>
+            <div class="p-5 space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 id="details-title" class="font-display text-xl font-extrabold text-white"></h3>
+                        <p id="details-speed" class="font-mono text-xs font-bold mt-0.5"></p>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <span id="details-old-price" class="block text-xs text-slate-400 line-through"></span>
+                        <span id="details-price" class="font-display text-2xl font-extrabold text-white"></span>
+                        <span id="details-period" class="block text-[11px] text-slate-400"></span>
+                    </div>
+                </div>
+
+                <div id="details-install-box" class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs"></div>
+
+                <div>
+                    <span class="block font-mono text-[10px] font-bold uppercase tracking-wider text-fibex-mint mb-1.5">Beneficios Incluidos</span>
+                    <ul id="details-benefits" class="space-y-1.5 text-xs text-slate-200"></ul>
+                </div>
+
+                <div class="p-3 rounded-2xl bg-fibex-navy/85 border border-white/10 space-y-2">
+                    <p class="text-[11px] font-bold text-fibex-cyan">Personaliza tu solicitud (opcional)</p>
+                    <input type="text" id="client-name-input" placeholder="Tu nombre (ej. Carlos Pérez)" class="w-full px-3 py-2 rounded-xl bg-fibex-deep border border-white/10 text-xs text-white focus:border-fibex-mint focus:outline-none">
+                    <input type="text" id="client-zone-input" placeholder="Tu zona / sector (ej. Prebo, Valencia)" class="w-full px-3 py-2 rounded-xl bg-fibex-deep border border-white/10 text-xs text-white focus:border-fibex-mint focus:outline-none">
+                </div>
+
+                <div class="flex gap-2">
+                    <button onclick="sendWhatsAppFromDetails()" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint text-[#02120a] font-extrabold text-xs">Solicitar por WhatsApp</button>
+                    <button onclick="closeModal('details-modal')" class="px-4 py-3 rounded-xl bg-white/10 text-white font-semibold text-xs">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: TARJETA QR PORTÁTIL ================= -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-sm p-5 border border-fibex-mint/40 text-center space-y-3.5">
+            <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-fibex-mint">QR Celular Portátil</span>
+                <button onclick="closeModal('qr-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+            <div>
+                <h3 id="qr-modal-title" class="font-display text-lg font-extrabold text-white">FIBEX TELECOM</h3>
+                <p id="qr-modal-subtitle" class="text-xs text-slate-300 mt-0.5"></p>
+            </div>
+            <div class="inline-block p-3.5 rounded-2xl bg-white shadow-[0_0_24px_rgba(38,254,191,0.28)]">
+                <div id="qr-code-render" class="flex items-center justify-center"></div>
+            </div>
+            <p id="qr-modal-phone" class="text-xs font-mono text-fibex-mint font-bold"></p>
+            <div class="p-2.5 rounded-xl bg-fibex-navy/90 border border-fibex-cyan/30 text-left space-y-1">
+                <span class="block font-mono text-[10px] font-bold uppercase text-fibex-cyan">Enlace QR Portátil:</span>
+                <p id="qr-modal-url-preview" class="text-[11px] font-mono text-slate-300 break-all"></p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="downloadQRCardPNG()" class="py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy font-extrabold text-xs">Descargar PNG</button>
+                <button onclick="copyCurrentQRLink()" class="py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs">Copiar Link</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: GUARDAR E INSTALAR EN CELULAR (PWA) ================= -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="glass-card rounded-3xl w-full max-w-sm p-5 border border-fibex-mint/40 space-y-3.5 my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <img src="./assets/fibex-app-icon.png" alt="Fibex App" class="w-10 h-10 rounded-xl border border-fibex-mint/50">
+                    <div>
+                        <span class="font-mono text-[10px] font-bold uppercase text-fibex-mint">App Instalable</span>
+                        <h3 class="font-display font-bold text-white text-sm">Guardar en Celular</h3>
+                    </div>
+                </div>
+                <button onclick="closeModal('install-guide-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+            </div>
+
+            <p id="install-advisor-note" class="text-xs text-slate-300 leading-relaxed"></p>
+
+            <button type="button" id="native-install-trigger" onclick="triggerNativeInstall()" class="hidden w-full py-2.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy font-extrabold text-xs">
+                Instalar App en este Teléfono
+            </button>
+
+            <div class="space-y-2 text-xs">
+                <div class="p-3 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/25">
+                    <p class="font-bold text-fibex-mint">Android (Chrome / Edge)</p>
+                    <p class="text-slate-300 mt-0.5">Toca <strong>⋮</strong> y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-fibex-navy/85 border border-fibex-cyan/25">
+                    <p class="font-bold text-fibex-cyan">iPhone / iPad (Safari)</p>
+                    <p class="text-slate-300 mt-0.5">Toca <strong>Compartir</strong> y elige <strong>"Agregar a inicio"</strong> para crear el acceso Fibex.</p>
+                </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-fibex-deep/85 border border-white/10 space-y-2">
+                <span class="block font-mono text-[10px] font-bold uppercase text-slate-400">Enlace Portátil Actual:</span>
+                <p id="install-mobile-url-text" class="text-[11px] font-mono text-fibex-mint break-all"></p>
+                <button type="button" onclick="copyCurrentMobileLink()" class="w-full py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Copiar Enlace Portátil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL: PDF SMARTBUY / NIU PROTECTOR ================= -->
+    <div id="pdf-catalog-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3">
+        <div class="glass-card rounded-3xl w-full max-w-lg overflow-hidden border border-fibex-cyan/40 flex flex-col">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-fibex-navy/90">
+                <div>
+                    <span class="font-mono text-[9px] font-bold uppercase text-fibex-mint">Catálogo Anexo</span>
+                    <h3 class="font-display font-bold text-white text-sm">SmartBuy • Niu Protector</h3>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <a href="./assets/catalogo-smartbuy-niu.pdf" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[11px] font-bold text-white">Abrir</a>
+                    <a href="./assets/catalogo-smartbuy-niu.pdf" download="Catalogo-SmartBuy-Niu-Protector.pdf" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-fibex-cyan to-fibex-mint text-fibex-navy text-[11px] font-extrabold">Descargar</a>
+                    <button onclick="closeModal('pdf-catalog-modal')" class="w-7 h-7 rounded-xl bg-white/10 text-white">✕</button>
+                </div>
+            </div>
+            <div class="p-2 bg-[#02081A]">
+                <iframe src="./assets/catalogo-smartbuy-niu.pdf" title="Catálogo SmartBuy Niu Protector" class="w-full h-[65vh] rounded-2xl border border-fibex-cyan/20 bg-slate-900"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-fibex-navy/95 border border-fibex-mint/45 shadow-xl text-xs font-semibold text-white">
+        <span class="w-2 h-2 rounded-full bg-fibex-mint"></span>
+        <span id="toast-message">Listo</span>
+    </div>
+
+    <!-- Script Vista Celular Portátil -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            ICONS,
+            CATEGORIES,
+            CLASSIFIED_GROUPS,
+            LOCAL_STORAGE_KEY,
+            loadLocalCatalog,
+            getWebCatalogUrl,
+            getMobileCatalogUrl,
+            extractAdvisorParam,
+            isCutoutImage,
+            esc,
+            buildPlanWhatsAppURL as buildCorePlanWaUrl,
+            updateDynamicManifest,
+            generateQRCardPNG
+        } from "./catalog-core.js";
+
+        let catalogData = loadLocalCatalog();
+        let db = null;
+        let urlAdvisorId = extractAdvisorParam().advisorId;
+        let currentTab = 0;
+        let currentCategory = 'Todos';
+        let currentSlideIndex = 0;
+        let carouselTimer = null;
+        let touchStartX = 0;
+        let activeDetailsPromo = null;
+        let activeQRContext = { title: '', subtitle: '', phoneText: '', url: '' };
+        let deferredInstallPrompt = null;
+
+        const MOBILE_TAB_TITLES = [
+            'Inicio • Catálogo Portátil',
+            'Ofertas e Índice',
+            'Planes y Productos',
+            'Ecosistema & Alianzas'
+        ];
+
+        function getActiveAdvisor() {
+            if (!urlAdvisorId) return null;
+            return (catalogData.advisors || []).find(a => a.id === urlAdvisorId) || null;
+        }
+
+        function getEffectivePhone() {
+            const adv = getActiveAdvisor();
+            return adv ? adv.phone : ((catalogData.config && catalogData.config.centralPhone) || '584120000000');
+        }
+
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    updateSyncBadge(false, 'Modo Local');
+                    renderAll();
+                    return;
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'fibex-default-app';
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const masterDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'fibex_catalog', 'master');
+                onSnapshot(masterDocRef, (snap) => {
+                    if (snap.exists()) {
+                        const data = snap.data();
+                        if (data && Array.isArray(data.plans)) catalogData = data;
+                    }
+                    updateSyncBadge(true, 'En línea');
+                    renderAll();
+                }, () => {
+                    updateSyncBadge(false, 'Modo Local');
+                    renderAll();
+                });
+            } catch {
+                updateSyncBadge(false, 'Modo Local');
+                renderAll();
+            }
+        }
+
+        function updateSyncBadge(online, text) {
+            const dot = document.getElementById('sync-dot');
+            const label = document.getElementById('sync-label');
+            if (label) label.textContent = text;
+            if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${online ? 'bg-fibex-mint animate-pulse' : 'bg-amber-400'}`;
+        }
+
+        function renderAll() {
+            updateModeUI();
+            renderCircularMobileGrid();
+            renderCarousel();
+            renderClassifiedMobileGroups();
+            renderCategoryTabs();
+            renderPromotions();
+            renderAlliancesMobileList();
+            updateMobileTabUI();
+        }
+
+        function updateModeUI() {
+            const adv = getActiveAdvisor();
+            const copyBar = document.getElementById('advisor-copy-bar');
+            const subtitle = document.getElementById('header-subtitle');
+            const effectivePhone = getEffectivePhone();
+
+            const welcomeTitle = document.getElementById('welcome-title');
+            const welcomeSubtitle = document.getElementById('welcome-subtitle');
+            const coverAdvisorPill = document.getElementById('cover-advisor-pill');
+            const coverCompanyName = document.getElementById('cover-company-name');
+            const coverContactInfo = document.getElementById('cover-contact-info');
+            const coverWaBtn = document.getElementById('cover-wa-btn');
+            const dockWa = document.getElementById('dock-wa-btn');
+
+            if (adv) {
+                copyBar.classList.remove('hidden');
+                document.getElementById('advisor-bar-name').textContent = adv.name;
+                document.getElementById('advisor-bar-zone').textContent = `${adv.zone} • ${adv.code}`;
+                subtitle.textContent = `${adv.name} • ${adv.zone}`;
+                const welcome = `¡Hola ${adv.name}! Estoy viendo tu App Portátil de Fibex Telecom (${adv.zone}) y deseo asesoría.`;
+                const waHref = `https://wa.me/${adv.phone}?text=${encodeURIComponent(welcome)}`;
+                if (dockWa) dockWa.href = waHref;
+                if (coverWaBtn) coverWaBtn.href = waHref;
+                if (welcomeTitle) welcomeTitle.innerHTML = `¡Bienvenido a <span class="neon-text-mint">Fibex Telecom</span>!`;
+                if (welcomeSubtitle) welcomeSubtitle.innerHTML = `Atención directa de <strong class="text-white">${esc(adv.name)}</strong> (${esc(adv.zone)}). Consulta planes 100% fibra óptica y solicita en 1 toque.`;
+                if (coverAdvisorPill) {
+                    coverAdvisorPill.textContent = `Cód: ${adv.code}`;
+                    coverAdvisorPill.classList.remove('hidden');
+                }
+                if (coverCompanyName) coverCompanyName.textContent = (catalogData.config && catalogData.config.companyName) || 'Fibex Telecom Oficial';
+                if (coverContactInfo) coverContactInfo.textContent = `WhatsApp Asesor: +${adv.phone} • ${adv.zone}`;
+            } else {
+                copyBar.classList.add('hidden');
+                subtitle.textContent = '100% Fibra Óptica FTTH';
+                const welcome = `¡Hola! Estoy revisando el Catálogo Oficial de Fibex Telecom y deseo información.`;
+                const waHref = `https://wa.me/${effectivePhone}?text=${encodeURIComponent(welcome)}`;
+                if (dockWa) dockWa.href = waHref;
+                if (coverWaBtn) coverWaBtn.href = waHref;
+                if (welcomeTitle) welcomeTitle.innerHTML = `¡Bienvenido a <span class="neon-text-mint">Fibex Telecom</span>!`;
+                if (welcomeSubtitle) welcomeSubtitle.innerHTML = `Internet 100% fibra óptica ilimitada, baja latencia simétrica, entretenimiento Fibex Play y soluciones inteligentes desde Valencia hacia Venezuela.`;
+                if (coverAdvisorPill) coverAdvisorPill.classList.add('hidden');
+                if (coverCompanyName) coverCompanyName.textContent = (catalogData.config && catalogData.config.companyName) || 'Corporación Fibex Telecom, C.A.';
+                if (coverContactInfo) coverContactInfo.textContent = `+58 (412) 020-2020 • Asistente Virtual Sofía`;
+            }
+
+            updateDynamicManifest(adv, 'movil');
+        }
+
+        window.switchMobileTab = (tabIndex) => {
+            currentTab = Math.max(0, Math.min(3, tabIndex));
+            updateMobileTabUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.openMobileCategory = (catName) => {
+            currentCategory = catName;
+            renderCategoryTabs();
+            renderPromotions();
+            switchMobileTab(2);
+        };
+
+        function updateMobileTabUI() {
+            const ids = ['mtab-home', 'mtab-offers', 'mtab-catalog', 'mtab-alliances'];
+            ids.forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', idx !== currentTab);
+            });
+            document.querySelectorAll('.mdock-btn').forEach(btn => {
+                const idx = Number(btn.getAttribute('data-mtab'));
+                btn.className = idx === currentTab
+                    ? 'mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-fibex-mint text-[10px] font-extrabold'
+                    : 'mdock-btn flex flex-col items-center gap-0.5 px-2.5 py-1 rounded-xl text-slate-400 hover:text-white text-[10px] font-bold';
+            });
+            const label = document.getElementById('mobile-screen-label');
+            if (label) label.textContent = MOBILE_TAB_TITLES[currentTab] || '';
+        }
+
+        function renderCircularMobileGrid() {
+            const el = document.getElementById('mobile-circular-grid');
+            if (!el) return;
+            const order = ['Conectados', 'Cinéfilos', 'Familiar', 'Gamer', 'Empresas / PyMEs', 'Equipos & Hardware', 'Ecosistema & Alianzas', 'Todos'];
+            el.innerHTML = order.map(catName => {
+                const cat = CATEGORIES[catName] || CATEGORIES['Todos'];
+                const label = catName === 'Todos' ? 'Ver Todo' : (catName === 'Empresas / PyMEs' ? 'Empresas' : (catName === 'Equipos & Hardware' ? 'Equipos' : (catName === 'Ecosistema & Alianzas' ? 'Alianzas' : catName)));
+                return `
+                    <button type="button" onclick="openMobileCategory('${catName}')" class="flex flex-col items-center gap-1.5 p-1.5 rounded-2xl active:scale-95 transition">
+                        <span class="w-11 h-11 rounded-full flex items-center justify-center border" style="color:${cat.hex}; border-color:${cat.hex}66; background:${cat.hex}18;">
+                            ${ICONS[cat.icon]}
+                        </span>
+                        <span class="text-[10px] font-bold text-slate-200 text-center leading-tight">${esc(label)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderClassifiedMobileGroups() {
+            const container = document.getElementById('classified-groups-container');
+            if (!container) return;
+            const plans = catalogData.plans || [];
+            container.innerHTML = CLASSIFIED_GROUPS.map(group => `
+                <div class="glass-card rounded-3xl p-4 border-white/15 space-y-2.5">
+                    <div class="pb-2 border-b border-white/10">
+                        <h3 class="font-display font-bold text-sm text-white">${esc(group.title)}</h3>
+                        <p class="text-[11px] text-slate-400">${esc(group.subtitle)}</p>
+                    </div>
+                    <div class="space-y-2">
+                        ${group.categories.map(item => {
+                            const cat = CATEGORIES[item.name] || CATEGORIES['Conectados'];
+                            const count = plans.filter(p => p.category === item.name).length;
+                            return `
+                                <button type="button" onclick="openMobileCategory('${item.name}')" class="w-full text-left p-3 rounded-2xl bg-fibex-navy/80 border border-white/10 active:scale-[0.99] flex items-center justify-between gap-3 transition">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-9 h-9 rounded-xl flex items-center justify-center border shrink-0" style="color:${cat.hex}; border-color:${cat.hex}55; background:${cat.hex}18;">
+                                            ${ICONS[cat.icon]}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <p class="font-display font-bold text-xs text-white truncate">${esc(item.name)}</p>
+                                            <p class="text-[10px] text-slate-400 truncate">${esc(item.desc)}</p>
+                                        </div>
+                                    </div>
+                                    <span class="font-mono text-[10px] font-bold shrink-0 px-2 py-1 rounded-lg" style="color:${cat.hex}; background:${cat.hex}15;">${count} →</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getActiveSlides() {
+            return (catalogData.carousel || []).filter(s => s.active);
+        }
+
+        function renderCarousel() {
+            const track = document.getElementById('carousel-track');
+            const dots = document.getElementById('carousel-dots');
+            const slides = getActiveSlides();
+            if (!track || !slides.length) return;
+            if (currentSlideIndex >= slides.length) currentSlideIndex = 0;
+
+            const adv = getActiveAdvisor();
+            track.innerHTML = slides.map(s => {
+                const isFree = /gratis|incluida|\$0/i.test(s.installCost || '');
+                const waMsg = `¡Hola${adv ? ' ' + adv.name : ''}! Quiero aprovechar la promoción: *${s.title}*\n• Precio: *${s.price}*\n• Instalación: *${s.installCost}*`;
+                const waUrl = `https://wa.me/${getEffectivePhone()}?text=${encodeURIComponent(waMsg)}`;
+                return `
+                    <div class="carousel-slide relative min-h-[260px] flex items-end overflow-hidden stage-grid-bg">
+                        <div class="absolute inset-0 bg-gradient-to-br from-fibex-brand/90 via-fibex-deep to-fibex-navy"></div>
+                        ${s.image ? `<img src="${esc(s.image)}" alt="${esc(s.title)}" class="absolute inset-0 w-full h-full object-cover opacity-35" onerror="this.style.display='none'">` : ''}
+                        <div class="absolute inset-0 bg-gradient-to-t from-fibex-navy via-fibex-navy/70 to-transparent"></div>
+                        <div class="relative z-10 w-full p-4 pb-9 space-y-2.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fibex-mint/15 border border-fibex-mint/45 text-fibex-mint font-mono text-[10px] font-bold uppercase">${esc(s.tag || 'PROMO ACTIVA')}</span>
+                            <h3 class="font-display text-lg font-extrabold text-white leading-snug">${esc(s.title)}</h3>
+                            <p class="text-[11px] text-slate-300 line-clamp-2">${esc(s.desc)}</p>
+                            <div class="flex items-center justify-between gap-2 pt-1">
+                                <div>
+                                    <span class="font-display text-lg font-extrabold neon-text-mint">${esc(s.price)}</span>
+                                    <span class="block text-[10px] font-bold ${isFree ? 'text-fibex-mint' : 'text-amber-300'}">Inst: ${esc(s.installCost)}</span>
+                                </div>
+                                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint text-[#02120a] font-extrabold text-xs">
+                                    ${ICONS.wa} Solicitar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            dots.innerHTML = slides.map((_, i) => `
+                <button onclick="goToSlide(${i})" class="h-1.5 rounded-full transition-all ${i === currentSlideIndex ? 'w-7 bg-fibex-mint' : 'w-3 bg-white/30'}"></button>
+            `).join('');
+
+            updateCarouselPos();
+            startCarouselAuto();
+        }
+
+        function updateCarouselPos() {
+            const track = document.getElementById('carousel-track');
+            if (track) track.style.transform = `translateX(-${currentSlideIndex * 100}%)`;
+            document.querySelectorAll('#carousel-dots button').forEach((d, i) => {
+                d.className = `h-1.5 rounded-full transition-all ${i === currentSlideIndex ? 'w-7 bg-fibex-mint' : 'w-3 bg-white/30'}`;
+            });
+        }
+
+        window.moveCarousel = (step) => {
+            const total = getActiveSlides().length;
+            if (total <= 1) return;
+            currentSlideIndex = (currentSlideIndex + step + total) % total;
+            updateCarouselPos();
+            startCarouselAuto();
+        };
+
+        window.goToSlide = (idx) => {
+            currentSlideIndex = idx;
+            updateCarouselPos();
+            startCarouselAuto();
+        };
+
+        function startCarouselAuto() {
+            if (carouselTimer) clearInterval(carouselTimer);
+            if (getActiveSlides().length <= 1) return;
+            carouselTimer = setInterval(() => {
+                currentSlideIndex = (currentSlideIndex + 1) % getActiveSlides().length;
+                updateCarouselPos();
+            }, 5000);
+        }
+
+        function renderCategoryTabs() {
+            const el = document.getElementById('category-tabs');
+            if (!el) return;
+            el.innerHTML = Object.keys(CATEGORIES).map(cat => {
+                const c = CATEGORIES[cat];
+                const active = currentCategory === cat;
+                return `
+                    <button onclick="setCategory('${cat}')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap border transition ${active ? 'text-fibex-navy' : 'bg-fibex-deep/75 border-white/15 text-slate-300'}"
+                        style="${active ? `background:${c.hex}; border-color:${c.hex};` : ''}">
+                        <span style="${!active ? `color:${c.hex};` : ''}">${ICONS[c.icon]}</span>
+                        <span>${esc(cat)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.setCategory = (cat) => {
+            currentCategory = cat;
+            renderCategoryTabs();
+            renderPromotions();
+        };
+
+        window.clearSearch = () => {
+            document.getElementById('search-input').value = '';
+            renderPromotions();
+        };
+
+        window.resetFilters = () => {
+            document.getElementById('search-input').value = '';
+            currentCategory = 'Todos';
+            renderCategoryTabs();
+            renderPromotions();
+        };
+
+        function renderMobileCard(p) {
+            const cat = CATEGORIES[p.category] || CATEGORIES['Conectados'];
+            const isFree = /gratis|incluida|\$0/i.test(p.installCost || '');
+            const waUrl = buildCorePlanWaUrl(catalogData, getActiveAdvisor(), p);
+            const cutout = isCutoutImage(p.image);
+            return `
+                <article class="glass-card rounded-3xl overflow-hidden flex flex-col">
+                    <div class="relative aspect-video w-full overflow-hidden stage-grid-bg" style="background:${cat.bg};">
+                        ${p.image ? (
+                            cutout
+                                ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 w-full h-full object-contain pt-5 px-4 drop-shadow-[0_10px_20px_rgba(0,0,0,0.7)]" onerror="this.style.display='none'">`
+                                : `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" class="relative z-10 w-full h-full object-cover" onerror="this.style.display='none'">`
+                        ) : ''}
+                        <div class="absolute inset-0 z-10 bg-gradient-to-t from-fibex-navy via-fibex-navy/20 to-transparent"></div>
+                        <div class="absolute top-2.5 left-2.5 right-2.5 z-20 flex items-center justify-between gap-2">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fibex-navy/85 text-[10px] font-bold border truncate" style="color:${cat.hex}; border-color:${cat.hex}66;">
+                                ${ICONS[cat.icon]} ${esc(p.category)}
+                            </span>
+                            ${p.badge ? `<span class="px-2 py-0.5 rounded-full bg-fibex-mint text-fibex-navy text-[9px] font-extrabold uppercase shrink-0">${esc(p.badge)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-white leading-snug">${esc(p.name)}</h3>
+                                <p class="font-mono text-[11px] font-bold" style="color:${cat.hex};">${esc(p.speed)}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                ${p.oldPrice ? `<span class="block text-[11px] text-slate-400 line-through">$${esc(p.oldPrice)}</span>` : ''}
+                                <span class="font-display text-xl font-extrabold text-white">$${esc(p.price)}</span>
+                                <span class="block text-[10px] text-slate-400">${esc(p.period)}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 rounded-xl border text-[11px] ${isFree ? 'bg-fibex-mint/12 border-fibex-mint/40 text-fibex-mint' : 'bg-amber-500/15 border-amber-400/35 text-amber-300'}">
+                            <span class="inline-flex items-center gap-1 font-semibold">${ICONS.wrench} Instalación</span>
+                            <span class="font-extrabold">${esc(p.installCost)}</span>
+                        </div>
+                        <ul class="space-y-1 text-[11px] text-slate-300">
+                            ${(p.benefits || []).slice(0, 3).map(b => `<li class="flex items-start gap-1.5"><span style="color:${cat.hex};">${ICONS.check}</span><span>${esc(b)}</span></li>`).join('')}
+                        </ul>
+                        <div class="flex gap-2 pt-0.5">
+                            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-gradient-to-r from-[#25D366] to-fibex-mint text-[#02120a] font-extrabold text-xs">
+                                ${ICONS.wa} Solicitar
+                            </a>
+                            <button onclick="openDetailsModal('${p.id}')" class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/10 text-white font-semibold text-xs">Detalles</button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        window.renderPromotions = () => {
+            const container = document.getElementById('promotions-container');
+            const empty = document.getElementById('empty-state');
+            const counter = document.getElementById('results-counter');
+            const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !q);
+
+            const list = (catalogData.plans || []).filter(p => {
+                const matchCat = currentCategory === 'Todos' || p.category === currentCategory;
+                const matchQ = !q || p.name.toLowerCase().includes(q) || p.speed.toLowerCase().includes(q) ||
+                    p.category.toLowerCase().includes(q) || (p.installCost || '').toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            counter.textContent = `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}`;
+            if (!list.length) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            container.innerHTML = list.map(renderMobileCard).join('');
+        };
+
+        function renderAlliancesMobileList() {
+            const el = document.getElementById('alliances-mobile-list');
+            if (!el) return;
+            const list = (catalogData.plans || []).filter(p => p.category === 'Ecosistema & Alianzas');
+            el.innerHTML = list.map(renderMobileCard).join('');
+        }
+
+        window.openDetailsModal = (id) => {
+            const p = (catalogData.plans || []).find(x => x.id === id);
+            if (!p) return;
+            activeDetailsPromo = p;
+            const cat = CATEGORIES[p.category] || CATEGORIES['Conectados'];
+            const isFree = /gratis|incluida|\$0/i.test(p.installCost || '');
+            const cutout = isCutoutImage(p.image);
+
+            document.getElementById('details-banner').innerHTML = `
+                <div class="absolute inset-0" style="background:${cat.bg};"></div>
+                ${p.image ? (
+                    cutout
+                        ? `<img src="${esc(p.image)}" class="relative z-10 w-full h-full object-contain pt-4 px-5" onerror="this.style.display='none'">`
+                        : `<img src="${esc(p.image)}" class="relative z-10 w-full h-full object-cover" onerror="this.style.display='none'">`
+                ) : ''}
+                <div class="absolute inset-0 z-10 bg-gradient-to-t from-fibex-navy via-fibex-navy/25 to-transparent"></div>
+                <button onclick="closeModal('details-modal')" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-fibex-navy/85 border border-white/20 text-white">✕</button>
+                <span class="absolute bottom-3 left-4 z-20 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-fibex-navy/85 text-[11px] font-bold border" style="color:${cat.hex}; border-color:${cat.hex}66;">
+                    ${ICONS[cat.icon]} ${esc(p.category)}
+                </span>
+            `;
+            document.getElementById('details-title').textContent = p.name;
+            const sp = document.getElementById('details-speed');
+            sp.textContent = p.speed;
+            sp.style.color = cat.hex;
+            document.getElementById('details-old-price').textContent = p.oldPrice ? `$${p.oldPrice}` : '';
+            document.getElementById('details-price').textContent = `$${p.price}`;
+            document.getElementById('details-period').textContent = p.period;
+
+            const ib = document.getElementById('details-install-box');
+            ib.className = `flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs ${isFree ? 'bg-fibex-mint/12 border-fibex-mint/45 text-fibex-mint' : 'bg-amber-500/15 border-amber-400/40 text-amber-300'}`;
+            ib.innerHTML = `<span class="inline-flex items-center gap-1.5 font-bold">${ICONS.wrench} Instalación</span><span class="font-extrabold">${esc(p.installCost)}</span>`;
+            document.getElementById('details-benefits').innerHTML = (p.benefits || []).map(b => `<li class="flex items-start gap-2"><span style="color:${cat.hex};">${ICONS.check}</span><span>${esc(b)}</span></li>`).join('');
+            document.getElementById('client-name-input').value = '';
+            document.getElementById('client-zone-input').value = '';
+            openModal('details-modal');
+        };
+
+        window.sendWhatsAppFromDetails = () => {
+            if (!activeDetailsPromo) return;
+            const n = document.getElementById('client-name-input').value.trim();
+            const z = document.getElementById('client-zone-input').value.trim();
+            window.open(buildCorePlanWaUrl(catalogData, getActiveAdvisor(), activeDetailsPromo, n, z), '_blank', 'noopener,noreferrer');
+        };
+
+        window.openCurrentQRModal = () => {
+            const adv = getActiveAdvisor();
+            const url = getMobileCatalogUrl(adv ? adv.id : null);
+            activeQRContext = adv
+                ? { title: adv.name, subtitle: `Asesor Autorizado • ${adv.zone}`, phoneText: `WhatsApp: +${adv.phone} • Cód: ${adv.code}`, url }
+                : { title: 'FIBEX TELECOM', subtitle: 'Catálogo Portátil Oficial', phoneText: `WhatsApp Central: +${getEffectivePhone()}`, url };
+
+            document.getElementById('qr-modal-title').textContent = activeQRContext.title;
+            document.getElementById('qr-modal-subtitle').textContent = activeQRContext.subtitle;
+            document.getElementById('qr-modal-phone').textContent = activeQRContext.phoneText;
+            document.getElementById('qr-modal-url-preview').textContent = url;
+
+            const qrBox = document.getElementById('qr-code-render');
+            qrBox.innerHTML = '';
+            new QRCode(qrBox, { text: url, width: 196, height: 196, colorDark: '#000C56', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+            openModal('qr-modal');
+        };
+
+        window.copyCurrentQRLink = () => copyText(activeQRContext.url, 'Enlace QR portátil copiado');
+        window.downloadQRCardPNG = () => generateQRCardPNG(activeQRContext, document.getElementById('qr-code-render'), showToast);
+
+        window.handleInstallAppClick = () => {
+            const adv = getActiveAdvisor();
+            const shareUrl = getMobileCatalogUrl(adv ? adv.id : null);
+            document.getElementById('install-advisor-note').innerHTML = adv
+                ? `Guarda en tu celular la app oficial de <strong class="text-fibex-mint">${esc(adv.name)}</strong> (${esc(adv.zone)}).`
+                : 'Guarda el Catálogo Portátil de Fibex en la pantalla de inicio de tu celular para consultarlo al instante.';
+            document.getElementById('install-mobile-url-text').textContent = shareUrl;
+            document.getElementById('native-install-trigger').classList.toggle('hidden', !deferredInstallPrompt);
+            openModal('install-guide-modal');
+        };
+
+        window.triggerNativeInstall = async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('Aplicación Fibex instalada');
+                closeModal('install-guide-modal');
+            }
+            deferredInstallPrompt = null;
+        };
+
+        window.copyCurrentMobileLink = () => {
+            const adv = getActiveAdvisor();
+            copyText(getMobileCatalogUrl(adv ? adv.id : null), 'Enlace portátil copiado');
+        };
+
+        window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+        window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+
+        window.copyText = (text, msg) => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(msg || 'Copiado');
+            } catch {
+                showToast('No se pudo copiar');
+            }
+            document.body.removeChild(ta);
+        };
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            t.classList.remove('hidden');
+            t.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                t.classList.add('hidden');
+                t.classList.remove('flex');
+            }, 2500);
+        }
+
+        // Swipe en carrusel
+        const cw = document.getElementById('carousel-wrapper');
+        if (cw) {
+            cw.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; clearInterval(carouselTimer); }, { passive: true });
+            cw.addEventListener('touchend', e => {
+                const diff = e.changedTouches[0].screenX - touchStartX;
+                if (Math.abs(diff) > 45) window.moveCarousel(diff < 0 ? 1 : -1);
+                else startCarouselAuto();
+            }, { passive: true });
+        }
+
+        // Swipe lateral entre pestañas portátiles
+        const stage = document.getElementById('mobile-stage');
+        let stageTouchX = 0;
+        if (stage) {
+            stage.addEventListener('touchstart', e => {
+                if (e.target.closest('#carousel-wrapper') || e.target.closest('#category-tabs')) return;
+                stageTouchX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            stage.addEventListener('touchend', e => {
+                if (!stageTouchX || e.target.closest('#carousel-wrapper') || e.target.closest('#category-tabs')) { stageTouchX = 0; return; }
+                const diff = e.changedTouches[0].screenX - stageTouchX;
+                stageTouchX = 0;
+                if (Math.abs(diff) > 70) {
+                    if (diff < 0 && currentTab < 3) window.switchMobileTab(currentTab + 1);
+                    else if (diff > 0 && currentTab > 0) window.switchMobileTab(currentTab - 1);
+                }
+            }, { passive: true });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === LOCAL_STORAGE_KEY && !db) {
+                catalogData = loadLocalCatalog();
+                renderAll();
+            }
+        });
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const nativeBtn = document.getElementById('native-install-trigger');
+            if (nativeBtn) nativeBtn.classList.remove('hidden');
+        });
+        if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        initFirebase();
+    </script>
+</body>
+</html>

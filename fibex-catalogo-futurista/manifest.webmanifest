@@ -1,0 +1,20 @@
+{
+  "name": "Fibex Telecom • Catálogo Digital Oficial",
+  "short_name": "Fibex Catálogo",
+  "description": "Catálogo Digital Oficial 100% Fibra Óptica FTTH de Fibex Telecom con modo asesor y visualización móvil.",
+  "start_url": "./movil.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#02081A",
+  "theme_color": "#02081A",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./assets/fibex-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
